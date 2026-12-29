@@ -11,7 +11,12 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
+_alembic_url = settings.DATABASE_URL
+if _alembic_url.startswith("postgres://"):
+    _alembic_url = _alembic_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif _alembic_url.startswith("postgresql://"):
+    _alembic_url = _alembic_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+config.set_main_option("sqlalchemy.url", _alembic_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 

@@ -15,7 +15,9 @@ if db_url.startswith("sqlite"):
     engine = create_engine(db_url, connect_args=connect_args)
 else:
     if db_url.startswith("postgres://"):
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
+        db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    elif db_url.startswith("postgresql://"):
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
     
     # TCP keepalive + fast connect timeout for PostgreSQL / Neon proxies
     # (prevents 25-30s stalls when IPv6/idle NAT sockets drop before IPv4 fallback).
