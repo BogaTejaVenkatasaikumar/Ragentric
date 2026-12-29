@@ -11,6 +11,7 @@ import sys
 import re
 import time
 import logging
+import importlib.util
 from typing import List, Dict, Any, Optional, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import numpy as np
@@ -20,10 +21,13 @@ from psycopg2.extras import RealDictCursor
 # Python 3.13 triggers Windows heap corruption (0xc0000374). Default to off there
 # unless explicitly opted in via ENABLE_LOCAL_TORCH=1; KnowledgeService falls back
 # seamlessly to TF-IDF + BM25 + keyword retrieval.
+_HAS_TORCH_STACK = bool(
+    importlib.util.find_spec("torch") and importlib.util.find_spec("sentence_transformers")
+)
 _LOCAL_TORCH_ENABLED = (
     os.environ.get("ENABLE_LOCAL_TORCH", "").strip() == "1"
     or not (sys.platform == "win32" and sys.version_info >= (3, 13))
-)
+) and _HAS_TORCH_STACK
 
 class LocalOnnxEmbedder:
     """
@@ -215,7 +219,7 @@ class HybridSearchEngine:
                     )
                     self._active_embedding_model = "gemini-embedding-001"
                     logger.info(
-                        "[HybridSearchEngine] Local PyTorch disabled on Windows Py3.13; "
+                        "[HybridSearchEngine] Local dense model unavailable; "
                         "using Gemini API embeddings (gemini-embedding-001, 384d) + Postgres hybrid search."
                     )
                     return
@@ -223,7 +227,7 @@ class HybridSearchEngine:
                 logger.warning(f"[HybridSearchEngine] Gemini embedding client init failed: {e}")
 
             logger.info(
-                "[HybridSearchEngine] Local PyTorch embeddings disabled on Windows Python 3.13; "
+                "[HybridSearchEngine] Local dense model unavailable; "
                 "using GIN sparse SQL + TF-IDF/BM25 retrieval fallback."
             )
             return

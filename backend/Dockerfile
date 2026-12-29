@@ -25,9 +25,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends libpq5 curl && 
 
 WORKDIR /app
 COPY --from=builder /install /usr/local
-COPY --chown=ragentric:ragentric . /app
-RUN mkdir -p /app/.embeddings_cache /app/.flashrank_cache /app/.uploads \
+# Pre-bake all-MiniLM-L6-v2 ONNX model (~83 MB) matching Neon document_chunks embeddings (zero PyTorch needed)
+RUN mkdir -p /app/.onnx_models/all-MiniLM-L6-v2 /app/.embeddings_cache /app/.flashrank_cache /app/.uploads \
+    && curl -fsSL https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz \
+       | tar -xz -C /app/.onnx_models/all-MiniLM-L6-v2 \
+    && test -f /app/.onnx_models/all-MiniLM-L6-v2/onnx/model.onnx \
+    && test -f /app/.onnx_models/all-MiniLM-L6-v2/onnx/tokenizer.json \
     && chown -R ragentric:ragentric /app
+COPY --chown=ragentric:ragentric . /app
 
 USER ragentric
 EXPOSE 8000

@@ -37,6 +37,10 @@ def _resolved_db_url() -> str:
     if not db_url:
         from app.core.config import settings as app_settings
         db_url = app_settings.DATABASE_URL
+    if db_url.startswith("postgresql+psycopg2://"):
+        db_url = "postgresql://" + db_url[len("postgresql+psycopg2://"):]
+    elif db_url.startswith("postgres://"):
+        db_url = "postgresql://" + db_url[len("postgres://"):]
     if "sslmode=" not in db_url and "neon.tech" in db_url:
         db_url += "?sslmode=require" if "?" not in db_url else "&sslmode=require"
     return db_url
