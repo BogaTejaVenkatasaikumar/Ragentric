@@ -1,0 +1,54 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.env
+backend/.env
+frontend/.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/venv/
+backend/.venv/
+backend/env/
+
+# Runtime caches & local uploads
+backend/.uploads/
+backend/.embeddings_cache/
+backend/.flashrank_cache/
+*.log
+
+# Build artifacts
+dist/
+frontend/dist/
+build/
+*.egg-info/
+
+# Python Cache & Testing
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+agentforge.db
+backend/agentforge.db
+
+# Neon & IDE config
+.neon
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

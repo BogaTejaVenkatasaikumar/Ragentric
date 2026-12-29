@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ragentric — Live Agent Chat</title>
+  <style>
+    :root {
+      --bg: #F8F9FC;
+      --card: #FFFFFF;
+      --ink: #15112B;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --accent: #10B981;
+      --user-bubble: #15112B;
+      --user-text: #FFFFFF;
+      --bot-bubble: #F3F4F6;
+      --bot-text: #1F2937;
+    }
+    .dark {
+      --bg: #0F0F17;
+      --card: #181824;
+      --ink: #F9FAFB;
+      --muted: #9CA3AF;
+      --border: #282838;
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --accent: #34D399;
+      --user-bubble: #4F46E5;
+      --user-text: #FFFFFF;
+      --bot-bubble: #202030;
+      --bot-text: #F3F4F6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--ink); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Main Container */
+    .app { display: flex; flex-direction: column; width: 100%; max-width: 900px; margin: 0 auto; height: 100vh; background: var(--card); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .controls { display: flex; gap: 8px; }
+    button { cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--ink); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; font-weight: 500; transition: all 0.15s; }
+    button:hover { background: var(--bot-bubble); }
+    .btn-primary { background: var(--primary); color: #FFF; border: none; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Chat Area */
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 80%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+    .bubble { padding: 12px 16px; border-radius: 14px; font-size: 0.93rem; line-height: 1.5; word-break: break-word; }
+    .user .bubble { background: var(--user-bubble); color: var(--user-text); border-bottom-right-radius: 4px; }
+    .bot .bubble { background: var(--bot-bubble); color: var(--bot-text); border-bottom-left-radius: 4px; border: 1px solid var(--border); }
+
+    /* Sources and metadata */
+    .meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.75rem; color: var(--muted); }
+    .source-chip { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-weight: 500; color: var(--ink); }
+    .source-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .time-badge { color: var(--muted); }
+
+    /* Snippet popover */
+    .snippet-preview { margin-top: 8px; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; color: var(--ink); }
+
+    /* Input Footer */
+    footer { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--card); }
+    .input-box { display: flex; gap: 10px; }
+    input[type="text"] { flex: 1; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: var(--bg); color: var(--ink); outline: none; }
+    input[type="text"]:focus { border-color: var(--primary); }
+
+    /* Modal / Settings panel */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal-card { background: var(--card); color: var(--ink); padding: 24px; border-radius: 14px; width: 100%; max-width: 480px; border: 1px solid var(--border); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); }
+    .modal-header { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--bg); color: var(--ink); }
+    .help-text { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+    /* Markdown helper formatting */
+    .bubble p { margin-bottom: 8px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin-left: 20px; margin-bottom: 8px; }
+    .bubble li { margin-bottom: 4px; }
+    .bubble strong { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="status-dot"></span>
+        <span>Ragentric Agent Chat</span>
+      </div>
+      <div class="controls">
+        <button onclick="newChat()">+ New Chat</button>
+        <button onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+        <button onclick="openSettings()">⚙️ Settings</button>
+      </div>
+    </header>
+
+    <div class="chat-messages" id="chatBox">
+      <div class="msg-row bot">
+        <div class="bubble">
+          👋 Hello! I am your enterprise AI agent. Ask me anything about our verified company policies, products, or services.
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <form class="input-box" onsubmit="sendMessage(event)">
+        <input type="text" id="userInput" placeholder="Ask a question..." autocomplete="off" />
+        <button type="submit" class="btn-primary" id="sendBtn">Send</button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Connection Settings</span>
+        <button onclick="closeSettings()" style="border:none;background:transparent;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Backend API Base URL</label>
+        <input type="text" id="apiBaseInput" value="http://127.0.0.1:8000" />
+      </div>
+      <div class="form-group">
+        <label>Agent ID</label>
+        <input type="text" id="agentIdInput" placeholder="Paste your Agent ID from Dashboard" value="" />
+      </div>
+      <div class="form-group">
+        <label>Agent API Key (af_live_...)</label>
+        <input type="password" id="apiKeyInput" placeholder="af_live_..." />
+        <div class="help-text">Internal developer playground only — stored in sessionStorage. Public sites must embed widget.js (short-lived widget JWTs), never af_live_ keys.</div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button onclick="closeSettings()">Cancel</button>
+        <button class="btn-primary" onclick="saveSettings()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    const state = {
+      apiBase: sessionStorage.getItem('rg_api_base') || 'http://127.0.0.1:8000',
+      agentId: sessionStorage.getItem('rg_agent_id') || '',
+      apiKey: sessionStorage.getItem('rg_api_key') || '',
+      sessionId: sessionStorage.getItem('rg_session_id') || 'sess_' + Math.random().toString(36).substring(2, 10),
+      isDark: localStorage.getItem('rg_theme') === 'dark'
+    };
+
+    if (state.isDark) {
+      document.body.classList.add('dark');
+      document.getElementById('themeBtn').textContent = '☀️ Light';
+    }
+
+    function toggleTheme() {
+      state.isDark = !state.isDark;
+      document.body.classList.toggle('dark', state.isDark);
+      localStorage.setItem('rg_theme', state.isDark ? 'dark' : 'light');
+      document.getElementById('themeBtn').textContent = state.isDark ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function openSettings() {
+      document.getElementById('apiBaseInput').value = state.apiBase;
+      document.getElementById('agentIdInput').value = state.agentId;
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function saveSettings() {
+      state.apiBase = document.getElementById('apiBaseInput').value.trim().replace(/\/+$/, '');
+      state.agentId = document.getElementById('agentIdInput').value.trim();
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+
+      sessionStorage.setItem('rg_api_base', state.apiBase);
+      sessionStorage.setItem('rg_agent_id', state.agentId);
+      sessionStorage.setItem('rg_api_key', state.apiKey);
+
+      closeSettings();
+    }
+
+    function newChat() {
+      state.sessionId = 'sess_' + Math.random().toString(36).substring(2, 10);
+      sessionStorage.setItem('rg_session_id', state.sessionId);
+      const chatBox = document.getElementById('chatBox');
+      chatBox.innerHTML = `
+        <div class="msg-row bot">
+          <div class="bubble">
+            👋 Started a new conversation. What would you like to ask?
+          </div>
+        </div>
+      `;
+    }
+
+    // Basic markdown formatter for response text
+    function formatMarkdown(text) {
+      if (!text) return '';
+      let escaped = text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      
+      // Bold
+      escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      
+      // Split into paragraphs / bullet lines
+      const lines = escaped.split('\n');
+      let html = '';
+      let inList = false;
+
+      for (let line of lines) {
+        line = line.trim();
+        if (line.startsWith('* ') || line.startsWith('- ') || line.startsWith('• ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${line.substring(2)}</li>`;
+        } else if (line.length > 0) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p>${line}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      return html || escaped;
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.apiKey) {
+        openSettings();
+        return;
+      }
+
+      input.value = '';
+      appendMessage('user', text);
+
+      const sendBtn = document.getElementById('sendBtn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      const botRowId = 'bot_' + Date.now();
+      appendBotLoading(botRowId);
+
+      const startTime = performance.now();
+      const url = `${state.apiBase}/api/v1/agents/${state.agentId}/chat/stream`;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': state.apiKey
+          },
+          body: JSON.stringify({
+            message: text,
+            session_id: state.sessionId
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!resp.ok) {
+          let errDetail = `Error ${resp.status}: ${resp.statusText}`;
+          try {
+            const errData = await resp.json();
+            if (errData && errData.detail) errDetail = `Error ${resp.status}: ${errData.detail}`;
+          } catch (_) {}
+          updateBotMessage(botRowId, `⚠️ ${errDetail}`, [], 0);
+          return;
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullText = '';
+        let sources = [];
+        let latency = 0;
+        let receivedDone = false;
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith(':')) continue; // ignore SSE heartbeats/comments
+            if (trimmed.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(trimmed.slice(6));
+                if (data.type === 'sources') {
+                  sources = data.sources || [];
+                  updateBotMessage(botRowId, fullText, sources, latency, true);
+                } else if (data.type === 'delta') {
+                  fullText += data.text || '';
+                  updateBotMessage(botRowId, fullText, sources, latency, true);
+                } else if (data.type === 'done') {
+                  receivedDone = true;
+                  latency = data.latency_ms || Math.round(performance.now() - startTime);
+                  updateBotMessage(botRowId, fullText, sources, latency, false);
+                } else if (data.type === 'error') {
+                  receivedDone = true;
+                  fullText = `⚠️ ${data.message}`;
+                  updateBotMessage(botRowId, fullText, sources, 0, false);
+                }
+              } catch (_) {}
+            }
+          }
+        }
+
+        // Fallback if stream closed before terminal 'done' frame arrived
+        if (!receivedDone && fullText) {
+          updateBotMessage(botRowId, fullText, sources, Math.round(performance.now() - startTime), false);
+        }
+      } catch (err) {
+        let msg = 'Could not reach ' + state.apiBase + '. Make sure the backend is running and allows requests from this page (CORS must allow the X-API-Key header).';
+        if (err.name === 'AbortError') {
+          msg = 'Request timed out after 60 seconds.';
+        }
+        updateBotMessage(botRowId, `⚠️ ${msg}`, [], 0);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+      }
+    }
+
+    function appendMessage(role, text) {
+      const chatBox = document.getElementById('chatBox');
+      const row = document.createElement('div');
+      row.className = `msg-row ${role}`;
+      row.innerHTML = `<div class="bubble">${formatMarkdown(text)}</div>`;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function appendBotLoading(id) {
+      const chatBox = document.getElementById('chatBox');
+      const row = document.createElement('div');
+      row.className = 'msg-row bot';
+      row.id = id;
+      row.innerHTML = `<div class="bubble" style="color:var(--muted)">Thinking...</div>`;
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function updateBotMessage(id, message, sources, latencyMs, _isStreaming) {
+      const row = document.getElementById(id);
+      if (!row) return;
+
+      row.innerHTML = '';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = formatMarkdown(message); // formatMarkdown escapes <, >, &
+      row.appendChild(bubble);
+
+      const metaBar = document.createElement('div');
+      metaBar.className = 'meta-bar';
+
+      (sources || []).forEach((src, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'source-chip';
+        chip.textContent = `📄 ${src.title || `Source ${idx + 1}`}`;
+        chip.addEventListener('click', () => toggleSnippet(row, src.snippet || ''));
+        metaBar.appendChild(chip);
+      });
+
+      if (latencyMs) {
+        const badge = document.createElement('span');
+        badge.className = 'time-badge';
+        badge.textContent = `⏱ ${latencyMs}ms`;
+        metaBar.appendChild(badge);
+      }
+
+      row.appendChild(metaBar);
+
+      const chatBox = document.getElementById('chatBox');
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function toggleSnippet(rowEl, snippetText) {
+      if (!snippetText || !rowEl) return;
+      const existing = rowEl.querySelector('.snippet-preview');
+      if (existing) {
+        existing.remove();
+        return;
+      }
+      const preview = document.createElement('div');
+      preview.className = 'snippet-preview';
+      preview.textContent = snippetText; // Safe against DOM XSS and single-quote breakage
+      rowEl.appendChild(preview);
+    }
+
+    // Auto-open settings on first load if no key is set
+    if (!state.apiKey) {
+      setTimeout(openSettings, 300);
+    }
+  </script>
+</body>
+</html>

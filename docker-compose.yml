@@ -1,0 +1,77 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-ragentric-local-redis}"
+    command:
+      - sh
+      - -c
+      - "exec redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$REDIS_PASSWORD\""
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: "no"
+    env_file:
+      - ./backend/.env
+    environment:
+      USE_ALEMBIC: "true"
+      CATALOG_IN_PROCESS_SCHEDULER: "false"
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    mem_limit: 2560m
+    env_file:
+      - ./backend/.env
+    environment:
+      REDIS_ENABLED: "true"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:-ragentric-local-redis}@redis:6379/0"
+      CATALOG_IN_PROCESS_SCHEDULER: "false"
+      USE_ALEMBIC: "true"
+      TRUSTED_PROXY_COUNT: "${TRUSTED_PROXY_COUNT:-1}"
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips=*
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    mem_limit: 1024m
+    env_file:
+      - ./backend/.env
+    environment:
+      REDIS_ENABLED: "true"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:-ragentric-local-redis}@redis:6379/0"
+      CATALOG_IN_PROCESS_SCHEDULER: "false"
+      USE_ALEMBIC: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "app.workers.scheduler"]
+
+volumes:
+  redis_data:

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoleStride — Live Catalog Storefront</title>
+  <style>
+    :root {
+      --bg: #F5F5F8;
+      --surface: #FFFFFF;
+      --ink: #15112B;
+      --muted: #5B586F;
+      --subtle: #8A879D;
+      --border: #E3E4EA;
+      --accent: #FF6B4A;
+      --accent-hover: #E05335;
+      --green-bg: #EAF6EE;
+      --green-ink: #178A5B;
+      --green-bd: #B8E3CA;
+      --red-bg: #FFF6F3;
+      --red-ink: #DC2626;
+      --red-bd: #FECACA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    button, input, select { font-family: inherit; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 18px; letter-spacing: -0.02em; color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px; background: var(--accent); display: inline-block;
+    }
+    .search-wrap {
+      flex: 1; max-width: 380px; min-width: 200px; position: relative;
+    }
+    .search-input {
+      width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 13px; color: var(--ink); outline: none;
+    }
+    .search-input:focus { border-color: var(--ink); background: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; border: 1px solid var(--border);
+      background: #fff; color: var(--ink); transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #2D2750; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-active { background: #FFF6F3; border-color: var(--accent); color: var(--accent); }
+    .bag-badge {
+      background: var(--accent); color: #fff; border-radius: 999px;
+      padding: 1px 7px; font-size: 11px; font-weight: 700;
+    }
+
+    /* Container */
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    /* Live Ragentric Integration Ribbon */
+    .sync-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px;
+      margin-bottom: 22px; display: grid; grid-template-columns: 1.2fr 1.4fr; gap: 16px;
+      box-shadow: 0 2px 10px rgba(21,17,43,0.03);
+    }
+    @media (max-width: 900px) { .sync-bar { grid-template-columns: 1fr; } }
+    .sync-box-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .feed-row { display: flex; gap: 8px; align-items: center; }
+    .mono-pill {
+      flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600;
+      padding: 2px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-pill.live { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-ink); }
+    .widget-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .widget-input {
+      flex: 1; min-width: 170px; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 12px; font-family: ui-monospace, monospace;
+    }
+    .helper-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(125deg, #15112B 0%, #26204D 65%, #372D6B 100%);
+      color: #fff; border-radius: 22px; padding: 28px 30px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+    }
+    .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .hero p { font-size: 13.5px; color: rgba(255,255,255,0.8); max-width: 580px; }
+    .hero-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      background: rgba(255,107,74,0.18); color: #FF9C85; border: 1px solid rgba(255,107,74,0.35);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+
+    /* Filter row */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cat-btn {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .cat-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+
+    /* Editor add bar */
+    .editor-bar {
+      background: #FFFDFB; border: 1.5px dashed #FDBA74; border-radius: 18px; padding: 16px 18px;
+      margin-bottom: 22px; display: none;
+    }
+    .editor-bar.open { display: block; }
+    .editor-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px;
+    }
+    .editor-input {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-size: 12px; width: 100%;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;
+    }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      display: flex; flex-direction: column; transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(21,17,43,0.06); }
+    .card-img-wrap {
+      position: relative; height: 200px; background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .card-img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-stock {
+      position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-in { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-bd); }
+    .badge-out { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-bd); }
+    .badge-disc {
+      position: absolute; top: 12px; right: 12px; font-size: 11px; font-weight: 700; padding: 4px 8px;
+      border-radius: 999px; background: var(--ink); color: #fff;
+    }
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .sku-tag { font-family: ui-monospace, monospace; background: var(--bg); padding: 2px 6px; border-radius: 6px; }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .card-desc { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; }
+    .price-now { font-size: 18px; font-weight: 800; color: var(--ink); }
+    .price-mrp { font-size: 12.5px; color: var(--subtle); text-decoration: line-through; }
+
+    .variants { display: flex; flex-wrap: wrap; gap: 6px; }
+    .var-pill {
+      padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      font-size: 11px; font-weight: 600; cursor: pointer; color: var(--ink);
+    }
+    .var-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .var-pill.oos { opacity: 0.45; text-decoration: line-through; }
+
+    .card-cta { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+    .btn-add {
+      width: 100%; padding: 10px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700;
+      background: var(--ink); color: #fff; cursor: pointer; transition: background 0.15s ease;
+    }
+    .btn-add:hover:not(:disabled) { background: var(--accent); }
+    .btn-add:disabled { background: #E3E4EA; color: var(--subtle); cursor: not-allowed; }
+
+    /* Card Admin Quick Controls */
+    .card-edit {
+      border-top: 1px dashed var(--border); padding-top: 10px; display: none; flex-direction: column; gap: 8px;
+    }
+    .card-edit.open { display: flex; }
+    .edit-row { display: flex; gap: 6px; align-items: center; }
+    .edit-price {
+      width: 90px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-family: ui-monospace, monospace;
+    }
+    .btn-xs {
+      padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: #fff;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .btn-xs:hover { background: var(--bg); }
+    .btn-xs-danger { color: var(--red-ink); border-color: var(--red-bd); background: var(--red-bg); }
+
+    /* Slide-over Bag Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(21,17,43,0.45); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100vh;
+      background: #fff; z-index: 100; box-shadow: -8px 0 30px rgba(0,0,0,0.12);
+      display: flex; flex-direction: column; transition: right 0.22s ease;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .bag-item {
+      display: flex; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; align-items: center;
+    }
+    .bag-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--bg); flex-shrink: 0; }
+    .bag-info { flex: 1; min-width: 0; }
+    .bag-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bag-sub { font-size: 11px; color: var(--muted); }
+    .ai-pill {
+      display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: #FFF6F3; color: var(--accent); margin-top: 2px;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    .qty-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-weight: 700;
+    }
+    .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--bg); }
+    .total-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 24px; z-index: 110; background: var(--ink); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>SOLESTRIDE</span>
+      </a>
+      <div class="search-wrap">
+        <input id="searchInput" class="search-input" type="text" placeholder="Search sneakers, SKU, or category..." />
+      </div>
+      <div class="nav-actions">
+        <button id="toggleEditorBtn" type="button" class="btn">Merchant Feed Editor</button>
+        <button id="openBagBtn" type="button" class="btn btn-primary">
+          Shopping Bag <span id="bagCount" class="bag-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Ragentric Integration & Widget Connector Bar -->
+    <section class="sync-bar">
+      <div>
+        <div class="sync-box-title">
+          <span>Live Store JSON Feed (For Ragentric Auto-Pull)</span>
+          <span id="pullStatusPill" class="status-pill">Pulls: 0 &bull; Waiting</span>
+        </div>
+        <div class="feed-row">
+          <div id="feedUrlText" class="mono-pill">http://127.0.0.1:9000/products.json</div>
+          <button id="copyFeedBtn" type="button" class="btn">Copy Feed URL</button>
+          <a href="/products.json" target="_blank" class="btn">Open JSON</a>
+        </div>
+        <div class="helper-hint">
+          Paste this URL into <strong>Ragentric &rarr; Catalog &amp; Store Sync &rarr; Custom JSON Feed / API</strong> and pick <strong>Auto-pull every 1 min</strong>.
+        </div>
+      </div>
+
+      <div>
+        <div class="sync-box-title">
+          <span>Connect Ragentric Chat Widget</span>
+          <span id="widgetStatusPill" class="status-pill">Not Connected</span>
+        </div>
+        <form id="widgetConnectForm" class="widget-form">
+          <input id="agentIdInput" class="widget-input" type="text" placeholder="Paste Ragentric Public Agent ID (UUID)" />
+          <input id="backendUrlInput" class="widget-input" style="max-width: 185px;" type="text" value="http://localhost:8000" placeholder="Backend URL" />
+          <button type="submit" class="btn btn-accent">Connect Widget</button>
+          <button id="disconnectWidgetBtn" type="button" class="btn">Clear</button>
+        </form>
+        <div class="helper-hint">
+          Events added from widget <code>ADD</code> buttons automatically drop into this store's <strong>Shopping Bag</strong> via <code>ragentric:add-to-cart</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Store Hero -->
+    <section class="hero">
+      <div>
+        <span class="hero-tag">Live Inventory Connected</span>
+        <h1>Footwear Engineered for Movement.</h1>
+        <p>Ask our AI shopping assistant in the corner about sizing, chunky sneakers under ₹2,000, stock availability, or exchange policies — and add directly to your bag.</p>
+      </div>
+    </section>
+
+    <!-- Merchant Add Product Drawer -->
+    <section id="editorBar" class="editor-bar">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong style="font-size:13.5px;">Merchant Feed Editor Active</strong>
+          <span style="font-size:12px; color:var(--muted); margin-left:6px;">Edits update <code>/products.json</code> immediately so Ragentric auto-pull picks them up cleanly.</span>
+        </div>
+        <button id="resetFeedBtn" type="button" class="btn-xs">Reset Default 6 Shoes</button>
+      </div>
+      <form id="addProdForm" class="editor-grid">
+        <input id="newTitle" class="editor-input" type="text" placeholder="Title (e.g. NITRO X)" required />
+        <input id="newSku" class="editor-input" type="text" placeholder="SKU (e.g. SHOE-NTR-01)" />
+        <input id="newCat" class="editor-input" type="text" placeholder="Category (e.g. Running)" />
+        <input id="newPrice" class="editor-input" type="number" min="0" step="1" placeholder="Price ₹" required />
+        <input id="newCmp" class="editor-input" type="number" min="0" step="1" placeholder="MRP ₹ (optional)" />
+        <input id="newQty" class="editor-input" type="number" min="0" step="1" value="10" placeholder="Stock Qty" />
+        <button type="submit" class="btn btn-primary">+ Add to Feed</button>
+      </form>
+    </section>
+
+    <!-- Filters -->
+    <div class="toolbar">
+      <div id="categoryTabs" class="cats"></div>
+      <label class="toggle-label">
+        <input id="inStockOnly" type="checkbox" />
+        In Stock Only
+      </label>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="grid"></section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="bagDrawer" class="drawer" aria-label="Shopping Bag">
+    <div class="drawer-head">
+      <strong style="font-size:16px;">Shopping Bag</strong>
+      <button id="closeBagBtn" type="button" class="btn-xs">Close</button>
+    </div>
+    <div id="bagBody" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span id="bagTotal">₹0</span>
+      </div>
+      <button id="checkoutDemoBtn" type="button" class="btn btn-accent" style="width:100%; justify-content:center; padding:11px;">
+        Demo Checkout
+      </button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      var products = [];
+      var selectedCat = 'All';
+      var editorOpen = false;
+      var selectedVariantBySku = {};
+      var bag = [];
+      try {
+        bag = JSON.parse(localStorage.getItem('solestride_bag') || '[]') || [];
+      } catch (e) { bag = []; }
+
+      var feedUrl = window.location.origin + '/products.json';
+      document.getElementById('feedUrlText').textContent = feedUrl;
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+      }
+
+      function fmtMoney(val, cur) {
+        var n = Number(val || 0);
+        return (cur || '₹') + (Number.isInteger(n) ? n.toLocaleString() : n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      }
+
+      function saveBag() {
+        try { localStorage.setItem('solestride_bag', JSON.stringify(bag)); } catch (e) {}
+        renderBag();
+      }
+
+      function addToBag(prod, variant, fromWidget) {
+        var curVar = variant || (prod.variants && prod.variants[0]) || null;
+        var price = curVar && curVar.price != null ? Number(curVar.price) : Number(prod.price || 0);
+        var label = curVar ? curVar.label : 'Standard';
+        var key = (prod.sku || prod.external_id || prod.title) + '::' + label;
+        var existing = bag.find(function (b) { return b.key === key; });
+        if (existing) {
+          existing.qty += 1;
+          if (fromWidget) existing.fromWidget = true;
+        } else {
+          bag.push({
+            key: key,
+            sku: prod.sku || '',
+            title: prod.title || 'Product',
+            variant: label,
+            price: price,
+            currency: prod.currency || '₹',
+            image_url: prod.image_url || '',
+            qty: 1,
+            fromWidget: !!fromWidget
+          });
+        }
+        saveBag();
+        openBag();
+        showToast((fromWidget ? 'Added from AI Chat: ' : 'Added to bag: ') + prod.title + ' (' + label + ')');
+      }
+
+      function renderBag() {
+        var count = bag.reduce(function (acc, item) { return acc + item.qty; }, 0);
+        var total = bag.reduce(function (acc, item) { return acc + item.qty * item.price; }, 0);
+        document.getElementById('bagCount').textContent = String(count);
+        document.getElementById('bagTotal').textContent = fmtMoney(total, '₹');
+
+        var body = document.getElementById('bagBody');
+        body.innerHTML = '';
+        if (!bag.length) {
+          var empty = document.createElement('p');
+          empty.style.cssText = 'font-size:13px; color:var(--muted); text-align:center; padding:40px 12px;';
+          empty.textContent = 'Your bag is empty. Add sneakers from the catalog or click ADD inside the AI chat widget.';
+          body.appendChild(empty);
+          return;
+        }
+
+        bag.forEach(function (item, idx) {
+          var row = document.createElement('div');
+          row.className = 'bag-item';
+
+          var img = document.createElement('img');
+          img.className = 'bag-thumb';
+          img.src = item.image_url || '/assets/shoe-hypermax.svg';
+          img.alt = item.title;
+          row.appendChild(img);
+
+          var info = document.createElement('div');
+          info.className = 'bag-info';
+          var title = document.createElement('div');
+          title.className = 'bag-title';
+          title.textContent = item.title;
+          info.appendChild(title);
+
+          var sub = document.createElement('div');
+          sub.className = 'bag-sub';
+          sub.textContent = item.variant + ' • ' + fmtMoney(item.price, item.currency);
+          info.appendChild(sub);
+
+          if (item.fromWidget) {
+            var aiBadge = document.createElement('span');
+            aiBadge.className = 'ai-pill';
+            aiBadge.textContent = 'Added via AI Assistant';
+            info.appendChild(aiBadge);
+          }
+
+          var ctrl = document.createElement('div');
+          ctrl.className = 'qty-ctrl';
+          var dec = document.createElement('button');
+          dec.type = 'button'; dec.className = 'qty-btn'; dec.textContent = '-';
+          dec.onclick = function () {
+            if (item.qty > 1) item.qty -= 1; else bag.splice(idx, 1);
+            saveBag();
+          };
+          var qSpan = document.createElement('span');
+          qSpan.style.cssText = 'font-size:12px; font-weight:700; min-width:16px; text-align:center;';
+          qSpan.textContent = String(item.qty);
+          var inc = document.createElement('button');
+          inc.type = 'button'; inc.className = 'qty-btn'; inc.textContent = '+';
+          inc.onclick = function () { item.qty += 1; saveBag(); };
+          ctrl.appendChild(dec); ctrl.appendChild(qSpan); ctrl.appendChild(inc);
+          info.appendChild(ctrl);
+
+          row.appendChild(info);
+          body.appendChild(row);
+        });
+      }
+
+      function openBag() {
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('bagDrawer').classList.add('open');
+      }
+      function closeBag() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('bagDrawer').classList.remove('open');
+      }
+
+      document.getElementById('openBagBtn').onclick = openBag;
+      document.getElementById('closeBagBtn').onclick = closeBag;
+      document.getElementById('drawerBackdrop').onclick = closeBag;
+      document.getElementById('checkoutDemoBtn').onclick = function () {
+        if (!bag.length) return showToast('Add an item first.');
+        showToast('Demo order placed for ' + bag.length + ' item(s)!');
+        bag = [];
+        saveBag();
+        closeBag();
+      };
+
+      // Listen for Ragentric chat widget ADD button events
+      window.addEventListener('ragentric:add-to-cart', function (ev) {
+        var detail = (ev && ev.detail) || {};
+        if (!detail.product) return;
+        addToBag(detail.product, detail.variant || null, true);
+      });
+
+      function renderCategories() {
+        var cats = ['All'];
+        products.forEach(function (p) {
+          if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
+        });
+        var wrap = document.getElementById('categoryTabs');
+        wrap.innerHTML = '';
+        cats.forEach(function (c) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cat-btn' + (selectedCat === c ? ' active' : '');
+          b.textContent = c;
+          b.onclick = function () { selectedCat = c; renderCategories(); renderGrid(); };
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderGrid() {
+        var q = document.getElementById('searchInput').value.trim().toLowerCase();
+        var stockOnly = document.getElementById('inStockOnly').checked;
+        var grid = document.getElementById('productGrid');
+        grid.innerHTML = '';
+
+        var filtered = products.filter(function (p) {
+          if (selectedCat !== 'All' && p.category !== selectedCat) return false;
+          if (stockOnly && !p.in_stock) return false;
+          if (q) {
+            var hay = ((p.title || '') + ' ' + (p.sku || '') + ' ' + (p.category || '')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          var empty = document.createElement('div');
+          empty.style.cssText = 'grid-column:1/-1; background:#fff; border:1px dashed var(--border); border-radius:18px; padding:42px; text-align:center; color:var(--muted); font-size:13px;';
+          empty.textContent = 'No sneakers match that filter.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (p) {
+          var variants = Array.isArray(p.variants) ? p.variants : [];
+          var selIdx = selectedVariantBySku[p.sku];
+          if (selIdx == null || selIdx >= variants.length) {
+            selIdx = variants.findIndex(function (v) { return v.in_stock !== false; });
+            if (selIdx < 0) selIdx = 0;
+          }
+          var activeVar = variants[selIdx] || null;
+          var curInStock = activeVar ? (activeVar.in_stock !== false) : !!p.in_stock;
+          var curQty = activeVar && activeVar.inventory_quantity != null ? activeVar.inventory_quantity : p.inventory_quantity;
+          var curPrice = activeVar && activeVar.price != null ? activeVar.price : p.price;
+          var curCmp = activeVar && activeVar.compare_at_price != null ? activeVar.compare_at_price : p.compare_at_price;
+
+          var card = document.createElement('article');
+          card.className = 'card';
+          card.id = p.sku || '';
+
+          var imgWrap = document.createElement('div');
+          imgWrap.className = 'card-img-wrap';
+          var img = document.createElement('img');
+          img.className = 'card-img';
+          img.src = p.image_url || '/assets/shoe-hypermax.svg';
+          img.alt = p.title;
+          imgWrap.appendChild(img);
+
+          var stockBadge = document.createElement('span');
+          stockBadge.className = 'badge-stock ' + (curInStock ? 'badge-in' : 'badge-out');
+          stockBadge.textContent = curInStock ? ('In Stock' + (curQty != null ? ' (' + curQty + ')' : '')) : 'Out of Stock';
+          imgWrap.appendChild(stockBadge);
+
+          if (curCmp && Number(curCmp) > Number(curPrice)) {
+            var pct = Math.round(((Number(curCmp) - Number(curPrice)) / Number(curCmp)) * 100);
+            if (pct > 0) {
+              var disc = document.createElement('span');
+              disc.className = 'badge-disc';
+              disc.textContent = pct + '% OFF';
+              imgWrap.appendChild(disc);
+            }
+          }
+          card.appendChild(imgWrap);
+
+          var body = document.createElement('div');
+          body.className = 'card-body';
+
+          var meta = document.createElement('div');
+          meta.className = 'card-meta';
+          var catSpan = document.createElement('span');
+          catSpan.textContent = p.category || 'Sneakers';
+          var skuSpan = document.createElement('span');
+          skuSpan.className = 'sku-tag';
+          skuSpan.textContent = p.sku || '';
+          meta.appendChild(catSpan); meta.appendChild(skuSpan);
+          body.appendChild(meta);
+
+          var title = document.createElement('h3');
+          title.className = 'card-title';
+          title.textContent = p.title;
+          body.appendChild(title);
+
+          var desc = document.createElement('p');
+          desc.className = 'card-desc';
+          desc.textContent = p.description || '';
+          body.appendChild(desc);
+
+          var priceRow = document.createElement('div');
+          priceRow.className = 'price-row';
+          var pNow = document.createElement('span');
+          pNow.className = 'price-now';
+          pNow.textContent = fmtMoney(curPrice, p.currency);
+          priceRow.appendChild(pNow);
+          if (curCmp && Number(curCmp) > Number(curPrice)) {
+            var pMrp = document.createElement('span');
+            pMrp.className = 'price-mrp';
+            pMrp.textContent = fmtMoney(curCmp, p.currency);
+            priceRow.appendChild(pMrp);
+          }
+          body.appendChild(priceRow);
+
+          if (variants.length) {
+            var varsWrap = document.createElement('div');
+            varsWrap.className = 'variants';
+            variants.forEach(function (v, idx) {
+              var pill = document.createElement('button');
+              pill.type = 'button';
+              pill.className = 'var-pill' + (idx === selIdx ? ' active' : '') + (v.in_stock === false ? ' oos' : '');
+              pill.textContent = v.label;
+              pill.onclick = function () {
+                selectedVariantBySku[p.sku] = idx;
+                renderGrid();
+              };
+              varsWrap.appendChild(pill);
+            });
+            body.appendChild(varsWrap);
+          }
+
+          var cta = document.createElement('div');
+          cta.className = 'card-cta';
+          var addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn-add';
+          addBtn.disabled = !curInStock;
+          addBtn.textContent = curInStock ? 'Add to Bag' : 'Sold Out';
+          addBtn.onclick = function () { addToBag(p, activeVar, false); };
+          cta.appendChild(addBtn);
+
+          // Live Feed Editor controls
+          var editBox = document.createElement('div');
+          editBox.className = 'card-edit' + (editorOpen ? ' open' : '');
+          var row1 = document.createElement('div');
+          row1.className = 'edit-row';
+          var pInp = document.createElement('input');
+          pInp.type = 'number'; pInp.className = 'edit-price'; pInp.value = String(p.price);
+          var savePriceBtn = document.createElement('button');
+          savePriceBtn.type = 'button'; savePriceBtn.className = 'btn-xs'; savePriceBtn.textContent = 'Set Price';
+          savePriceBtn.onclick = function () {
+            patchProduct(p.sku, { price: Number(pInp.value || 0) }, 'Price updated in /products.json');
+          };
+          var toggleStockBtn = document.createElement('button');
+          toggleStockBtn.type = 'button'; toggleStockBtn.className = 'btn-xs';
+          toggleStockBtn.textContent = p.in_stock ? 'Mark Sold Out' : 'Mark In Stock';
+          toggleStockBtn.onclick = function () {
+            patchProduct(p.sku, { in_stock: !p.in_stock }, 'Stock status updated in /products.json');
+          };
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button'; delBtn.className = 'btn-xs btn-xs-danger'; delBtn.textContent = 'Delete';
+          delBtn.onclick = function () { deleteProduct(p.sku); };
+
+          row1.appendChild(pInp); row1.appendChild(savePriceBtn); row1.appendChild(toggleStockBtn); row1.appendChild(delBtn);
+          editBox.appendChild(row1);
+          cta.appendChild(editBox);
+
+          body.appendChild(cta);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+      }
+
+      function refreshStatus() {
+        return fetch('/api/status')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            products = data.products || [];
+            var stats = data.pull_stats || {};
+            var pill = document.getElementById('pullStatusPill');
+            if (stats.count > 0 && stats.last_pulled_at) {
+              pill.classList.add('live');
+              pill.textContent = 'Pulls: ' + stats.count + ' • ' + new Date(stats.last_pulled_at).toLocaleTimeString();
+            } else {
+              pill.classList.remove('live');
+              pill.textContent = 'Pulls: 0 • Waiting';
+            }
+            renderCategories();
+            renderGrid();
+          })
+          .catch(function () {});
+      }
+
+      function patchProduct(sku, payload, okMsg) {
+        fetch('/api/products/' + encodeURIComponent(sku), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          products = data.products || products;
+          renderGrid();
+          showToast(okMsg);
+        });
+      }
+
+      function deleteProduct(sku) {
+        fetch('/api/products/' + encodeURIComponent(sku), { method: 'DELETE' })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            products = data.products || [];
+            renderCategories();
+            renderGrid();
+            showToast('Removed ' + sku + ' from /products.json feed');
+          });
+      }
+
+      document.getElementById('searchInput').oninput = renderGrid;
+      document.getElementById('inStockOnly').onchange = renderGrid;
+      document.getElementById('toggleEditorBtn').onclick = function () {
+        editorOpen = !editorOpen;
+        this.classList.toggle('btn-active', editorOpen);
+        document.getElementById('editorBar').classList.toggle('open', editorOpen);
+        renderGrid();
+      };
+
+      document.getElementById('copyFeedBtn').onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(feedUrl);
+        showToast('Copied feed URL: ' + feedUrl);
+      };
+
+      document.getElementById('resetFeedBtn').onclick = function () {
+        fetch('/api/reset', { method: 'POST' })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            products = data.products || [];
+            renderCategories();
+            renderGrid();
+            showToast('Restored default 6 sneakers.');
+          });
+      };
+
+      document.getElementById('addProdForm').onsubmit = function (e) {
+        e.preventDefault();
+        var body = {
+          title: document.getElementById('newTitle').value,
+          sku: document.getElementById('newSku').value,
+          category: document.getElementById('newCat').value || 'Sneakers',
+          price: Number(document.getElementById('newPrice').value || 0),
+          compare_at_price: document.getElementById('newCmp').value ? Number(document.getElementById('newCmp').value) : null,
+          inventory_quantity: Number(document.getElementById('newQty').value || 10)
+        };
+        fetch('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          products = data.products || products;
+          document.getElementById('addProdForm').reset();
+          document.getElementById('newQty').value = '10';
+          renderCategories();
+          renderGrid();
+          showToast('Added to live /products.json feed!');
+        });
+      };
+
+      // Widget mounting (?agent=... or localStorage)
+      function mountWidget(agentId, backendUrl) {
+        var pill = document.getElementById('widgetStatusPill');
+        if (!agentId) {
+          pill.classList.remove('live');
+          pill.textContent = 'Not Connected';
+          return;
+        }
+        var old = document.getElementById('ragentric-embed-script');
+        if (old) old.remove();
+        var oldHost = document.getElementById('agentforge-widget-root');
+        if (oldHost) oldHost.remove();
+
+        var cleanBase = (backendUrl || 'http://localhost:8000').replace(/\/+$/, '');
+        var s = document.createElement('script');
+        s.id = 'ragentric-embed-script';
+        s.src = cleanBase + '/widget.js';
+        s.setAttribute('data-agent-id', agentId.trim());
+        s.onload = function () {
+          pill.classList.add('live');
+          pill.textContent = 'Widget Mounted';
+        };
+        s.onerror = function () {
+          pill.classList.remove('live');
+          pill.textContent = 'Widget Load Failed';
+        };
+        document.body.appendChild(s);
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var urlAgent = params.get('agent');
+      var savedAgent = urlAgent || localStorage.getItem('ragentric_demo_agent_id') || '';
+      var savedBackend = params.get('backend') || localStorage.getItem('ragentric_demo_backend') || 'http://localhost:8000';
+      document.getElementById('agentIdInput').value = savedAgent;
+      document.getElementById('backendUrlInput').value = savedBackend;
+      if (savedAgent) {
+        if (urlAgent) localStorage.setItem('ragentric_demo_agent_id', urlAgent);
+        mountWidget(savedAgent, savedBackend);
+      }
+
+      document.getElementById('widgetConnectForm').onsubmit = function (e) {
+        e.preventDefault();
+        var aid = document.getElementById('agentIdInput').value.trim();
+        var bUrl = document.getElementById('backendUrlInput').value.trim() || 'http://localhost:8000';
+        if (!aid) return showToast('Enter your Public Agent ID first.');
+        localStorage.setItem('ragentric_demo_agent_id', aid);
+        localStorage.setItem('ragentric_demo_backend', bUrl);
+        mountWidget(aid, bUrl);
+        showToast('Chat widget connected!');
+      };
+
+      document.getElementById('disconnectWidgetBtn').onclick = function () {
+        localStorage.removeItem('ragentric_demo_agent_id');
+        document.getElementById('agentIdInput').value = '';
+        var oldHost = document.getElementById('agentforge-widget-root');
+        if (oldHost) oldHost.remove();
+        var old = document.getElementById('ragentric-embed-script');
+        if (old) old.remove();
+        document.getElementById('widgetStatusPill').classList.remove('live');
+        document.getElementById('widgetStatusPill').textContent = 'Not Connected';
+        showToast('Widget disconnected.');
+      };
+
+      renderBag();
+      refreshStatus();
+      setInterval(function () {
+        // Refresh pull telemetry silently; avoid resetting edits in progress unless feed changed
+        fetch('/api/status')
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var stats = data.pull_stats || {};
+            var pill = document.getElementById('pullStatusPill');
+            if (stats.count > 0 && stats.last_pulled_at) {
+              pill.classList.add('live');
+              pill.textContent = 'Pulls: ' + stats.count + ' • ' + new Date(stats.last_pulled_at).toLocaleTimeString();
+            }
+          })
+          .catch(function () {});
+      }, 4000);
+    })();
+  </script>
+</body>
+</html>

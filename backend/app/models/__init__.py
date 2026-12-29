@@ -1,0 +1,33 @@
+from app.models.entities import (
+    Base,
+    Profile,
+    Company,
+    CompanyMember,
+    AgentTemplate,
+    Agent,
+    Document,
+    FAQ,
+    Deployment,
+    ApiCredential,
+    Conversation,
+    Message,
+    UsageEvent,
+    AuditEvent,
+)
+
+__all__ = [
+    "Base",
+    "Profile",
+    "Company",
+    "CompanyMember",
+    "AgentTemplate",
+    "Agent",
+    "Document",
+    "FAQ",
+    "Deployment",
+    "ApiCredential",
+    "Conversation",
+    "Message",
+    "UsageEvent",
+    "AuditEvent",
+]

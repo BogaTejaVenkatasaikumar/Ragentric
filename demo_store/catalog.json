@@ -1,0 +1,303 @@
+{
+  "store": "SoleStride Demo Store",
+  "updated_at": "2026-12-19T14:09:33.590551+00:00",
+  "products": [
+    {
+      "external_id": "prod-hypermax-01",
+      "sku": "SHOE-HYP-BLK",
+      "handle": "hypermax-chunky-sneaker",
+      "title": "HYPERMAX",
+      "category": "Chunky Sneakers",
+      "brand": "SoleStride",
+      "tags": [
+        "chunky",
+        "sneakers",
+        "streetwear",
+        "bestseller"
+      ],
+      "price": 3699,
+      "compare_at_price": 4999,
+      "currency": "₹",
+      "in_stock": true,
+      "inventory_quantity": 18,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-hypermax.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-HYP-BLK",
+      "description": "Bold chunky street sneaker with breathable mesh upper, dual-density EVA midsole cushion, and high-grip carbon rubber outsole.",
+      "variants": [
+        {
+          "id": "100101",
+          "sku": "SHOE-HYP-BLK-7",
+          "label": "UK 7",
+          "price": 3699,
+          "compare_at_price": 4999,
+          "in_stock": true,
+          "inventory_quantity": 6
+        },
+        {
+          "id": "100102",
+          "sku": "SHOE-HYP-BLK-8",
+          "label": "UK 8",
+          "price": 3699,
+          "compare_at_price": 4999,
+          "in_stock": true,
+          "inventory_quantity": 8
+        },
+        {
+          "id": "100103",
+          "sku": "SHOE-HYP-BLK-9",
+          "label": "UK 9",
+          "price": 3699,
+          "compare_at_price": 4999,
+          "in_stock": false,
+          "inventory_quantity": 0
+        },
+        {
+          "id": "100104",
+          "sku": "SHOE-HYP-BLK-10",
+          "label": "UK 10",
+          "price": 3899,
+          "compare_at_price": 4999,
+          "in_stock": true,
+          "inventory_quantity": 4
+        }
+      ]
+    },
+    {
+      "external_id": "prod-bubbles-02",
+      "sku": "SHOE-BUB-BLU",
+      "handle": "bubbles-platform-sneaker",
+      "title": "BUBBLES",
+      "category": "Platform",
+      "brand": "SoleStride",
+      "tags": [
+        "platform",
+        "casual",
+        "chunky",
+        "lightweight"
+      ],
+      "price": 1299,
+      "compare_at_price": 2999,
+      "currency": "₹",
+      "in_stock": true,
+      "inventory_quantity": 24,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-bubbles.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-BUB-BLU",
+      "description": "Featherlight everyday platform sneaker built with memory-cloud insole and sculpted 42mm heel lift.",
+      "variants": [
+        {
+          "id": "100201",
+          "sku": "SHOE-BUB-BLU-6",
+          "label": "UK 6",
+          "price": 1299,
+          "compare_at_price": 2999,
+          "in_stock": true,
+          "inventory_quantity": 10
+        },
+        {
+          "id": "100202",
+          "sku": "SHOE-BUB-BLU-7",
+          "label": "UK 7",
+          "price": 1299,
+          "compare_at_price": 2999,
+          "in_stock": true,
+          "inventory_quantity": 9
+        },
+        {
+          "id": "100203",
+          "sku": "SHOE-BUB-BLU-8",
+          "label": "UK 8",
+          "price": 1499,
+          "compare_at_price": 2999,
+          "in_stock": true,
+          "inventory_quantity": 5
+        }
+      ]
+    },
+    {
+      "external_id": "prod-trail-03",
+      "sku": "SHOE-TRL-GRN",
+      "handle": "trail-pro-grip",
+      "title": "TRAIL PRO GRIP",
+      "category": "Trail Running",
+      "brand": "SoleStride",
+      "tags": [
+        "trail",
+        "running",
+        "waterproof",
+        "outdoor"
+      ],
+      "price": 2499,
+      "compare_at_price": 3999,
+      "currency": "₹",
+      "in_stock": true,
+      "inventory_quantity": 12,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-trail.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-TRL-GRN",
+      "description": "All-weather trail runner featuring water-repellent ripstop weave, protective toe bumper, and 5mm Vibram-style lugs.",
+      "variants": [
+        {
+          "id": "100301",
+          "sku": "SHOE-TRL-GRN-7",
+          "label": "UK 7",
+          "price": 2499,
+          "compare_at_price": 3999,
+          "in_stock": true,
+          "inventory_quantity": 5
+        },
+        {
+          "id": "100302",
+          "sku": "SHOE-TRL-GRN-8",
+          "label": "UK 8",
+          "price": 2499,
+          "compare_at_price": 3999,
+          "in_stock": true,
+          "inventory_quantity": 7
+        },
+        {
+          "id": "100303",
+          "sku": "SHOE-TRL-GRN-9",
+          "label": "UK 9",
+          "price": 3299,
+          "compare_at_price": 3999,
+          "in_stock": false,
+          "inventory_quantity": 0
+        }
+      ]
+    },
+    {
+      "external_id": "prod-aero-04",
+      "sku": "SHOE-AER-COR",
+      "handle": "aero-boost-tempo",
+      "title": "AERO BOOST",
+      "category": "Road Running",
+      "brand": "SoleStride",
+      "tags": [
+        "running",
+        "marathon",
+        "tempo",
+        "breathable"
+      ],
+      "price": 4199,
+      "compare_at_price": 5499,
+      "currency": "₹",
+      "in_stock": true,
+      "inventory_quantity": 15,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-aero.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-AER-COR",
+      "description": "Responsive nitrogen-infused road racer engineered for 10K to half-marathon training with locked-in knit collar.",
+      "variants": [
+        {
+          "id": "100401",
+          "sku": "SHOE-AER-COR-7",
+          "label": "UK 7",
+          "price": 4199,
+          "compare_at_price": 5499,
+          "in_stock": true,
+          "inventory_quantity": 5
+        },
+        {
+          "id": "100402",
+          "sku": "SHOE-AER-COR-8",
+          "label": "UK 8",
+          "price": 4199,
+          "compare_at_price": 5499,
+          "in_stock": true,
+          "inventory_quantity": 6
+        },
+        {
+          "id": "100403",
+          "sku": "SHOE-AER-COR-9",
+          "label": "UK 9",
+          "price": 4199,
+          "compare_at_price": 5499,
+          "in_stock": true,
+          "inventory_quantity": 4
+        }
+      ]
+    },
+    {
+      "external_id": "prod-slide-05",
+      "sku": "SHOE-SLD-SND",
+      "handle": "cloud-recovery-slide",
+      "title": "CLOUD SLIDE",
+      "category": "Slides",
+      "brand": "SoleStride",
+      "tags": [
+        "slides",
+        "recovery",
+        "comfort",
+        "unisex"
+      ],
+      "price": 899,
+      "compare_at_price": 1499,
+      "currency": "₹",
+      "in_stock": true,
+      "inventory_quantity": 30,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-slide.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-SLD-SND",
+      "description": "One-piece molded recovery slide with contoured arch footbed designed for post-run decompression.",
+      "variants": [
+        {
+          "id": "100501",
+          "sku": "SHOE-SLD-SND-7",
+          "label": "UK 7",
+          "price": 899,
+          "compare_at_price": 1499,
+          "in_stock": true,
+          "inventory_quantity": 12
+        },
+        {
+          "id": "100502",
+          "sku": "SHOE-SLD-SND-8",
+          "label": "UK 8",
+          "price": 899,
+          "compare_at_price": 1499,
+          "in_stock": true,
+          "inventory_quantity": 18
+        }
+      ]
+    },
+    {
+      "external_id": "prod-court-06",
+      "sku": "SHOE-CRT-WHT",
+      "handle": "court-classic-leather",
+      "title": "COURT CLASSIC 88",
+      "category": "Court",
+      "brand": "SoleStride",
+      "tags": [
+        "court",
+        "minimal",
+        "leather",
+        "sneakers"
+      ],
+      "price": 2899,
+      "compare_at_price": 3499,
+      "currency": "₹",
+      "in_stock": false,
+      "inventory_quantity": 0,
+      "image_url": "http://127.0.0.1:9000/assets/shoe-court.svg",
+      "product_url": "http://127.0.0.1:9000/#SHOE-CRT-WHT",
+      "description": "Clean full-grain tumbled leather low-top court sneaker with stitched cupsole and suede heel tab.",
+      "variants": [
+        {
+          "id": "100601",
+          "sku": "SHOE-CRT-WHT-7",
+          "label": "UK 7",
+          "price": 2899,
+          "compare_at_price": 3499,
+          "in_stock": false,
+          "inventory_quantity": 0
+        },
+        {
+          "id": "100602",
+          "sku": "SHOE-CRT-WHT-8",
+          "label": "UK 8",
+          "price": 2899,
+          "compare_at_price": 3499,
+          "in_stock": false,
+          "inventory_quantity": 0
+        }
+      ]
+    }
+  ]
+}

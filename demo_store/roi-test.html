@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ragentric — CSAT, Commerce Funnel &amp; Human Handoff Test</title>
+  <style>
+    :root {
+      --bg: #F5F5F8;
+      --surface: #FFFFFF;
+      --ink: #15112B;
+      --muted: #5B586F;
+      --border: #E3E4EA;
+      --accent: #FF6B4A;
+      --green: #178A5B;
+      --green-bg: #EAF6EE;
+      --green-border: #B8E3CA;
+      --warn-bg: #FFF6F3;
+      --warn-border: #F6CFC3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--accent);
+      border: 1px solid var(--warn-border);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .nav-links a:hover { background: var(--bg); }
+    .nav-links a.primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 100px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(21, 17, 43, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sub {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"] {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--ink);
+      background: var(--bg);
+      outline: none;
+    }
+    input:focus {
+      background: #fff;
+      border-color: var(--ink);
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+    }
+    button:hover { background: var(--bg); }
+    button.dark {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    button.dark:hover { background: #2D2750; }
+    button.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.green {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-border);
+    }
+    .prompt-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .prompt-chip code {
+      font-family: inherit;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+    .inline-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .inline-link:hover { text-decoration: underline; }
+    .status-msg {
+      font-size: 11.5px;
+      color: var(--green);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Ragentric</span>
+      <span class="badge">Live Widget Test</span>
+    </div>
+    <nav class="nav-links">
+      <input type="text" id="widgetIdInput" placeholder="ag_widget_..." style="width: 225px; padding: 6px 10px; font-size: 11.5px;" />
+      <button type="button" class="dark" id="loadWidgetBtn">Load</button>
+      <a href="http://localhost:5173/dashboard/usage" target="_blank" class="primary">View ROI Analytics →</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div>
+      <!-- 1. CSAT & Negative Feedback Loop -->
+      <section class="card">
+        <h2><span class="step-num">1</span> Test CSAT (👍 / 👎) &amp; Negative Feedback Loop</h2>
+        <p class="sub">
+          Rate any assistant reply directly inside the widget underneath the message bubble.
+        </p>
+        <ul style="margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted);">
+          <li><strong>👍</strong> records a positive CSAT score in <em>AI Usage &amp; Billing</em>.</li>
+          <li><strong>👎</strong> logs a <em>Negative Rating</em> gap and shows a <strong>Get updates →</strong> link inside the reply bubble to open the form.</li>
+        </ul>
+      </section>
+
+      <!-- 2. Fill Form to Get Updates -->
+      <section class="card">
+        <h2><span class="step-num">2</span> Fill Form to Get Updates</h2>
+        <p class="sub">
+          Click <strong>Get updates</strong> in the widget header, click the button below, or send the prompt inside chat — the inline updates form (Name, Email, Phone, note) opens right inside the chat window.
+        </p>
+        <div class="prompt-chip">
+          <code>I am frustrated, let me talk to a real human</code>
+          <button type="button" data-copy="I am frustrated, let me talk to a real human">Copy</button>
+        </div>
+        <div class="row">
+          <button type="button" class="accent" id="talkToHumanBtn">Fill form to get updates</button>
+          <button type="button" id="openWidgetBtn">Open Chat</button>
+        </div>
+      </section>
+
+      <!-- 3. Commerce Funnel & Chat-Assisted Revenue -->
+      <section class="card">
+        <h2><span class="step-num">3</span> Test Commerce Funnel &amp; Chat-Assisted Revenue</h2>
+        <p class="sub">
+          Ask for a product inside the widget. Card views, variant clicks, and Add-to-Cart clicks are tracked automatically. Complete checkout in the cart on the right or simulate an order below to record chat-assisted revenue.
+        </p>
+        <div class="prompt-chip">
+          <code>Show me running shoes or chunky sneakers under ₹4,000 in stock</code>
+          <button type="button" data-copy="Show me running shoes or chunky sneakers under ₹4,000 in stock">Copy</button>
+        </div>
+        <div class="row">
+          <input type="number" id="customRevAmount" value="3699" min="1" step="1" style="width: 130px;" />
+          <button type="button" class="green" id="simulateConvBtn">Simulate Order Conversion (₹)</button>
+        </div>
+        <div class="status-msg" id="convStatus"></div>
+        <p class="hint">
+          Check live results on <a class="inline-link" href="http://localhost:5173/dashboard/usage" target="_blank">AI Usage &amp; Billing → Outcome &amp; Revenue Analytics</a>.
+        </p>
+      </section>
+    </div>
+
+    <!-- Right sidebar: Storefront Cart -->
+    <aside>
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <h2 style="margin: 0;">Storefront Cart</h2>
+          <span class="badge" id="cartCount">0 items</span>
+        </div>
+        <div id="cartItems" style="font-size: 12px; color: var(--muted);">
+          Click <strong>ADD</strong> on a product card inside the chat widget to add items here.
+        </div>
+        <div class="row" style="justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <span style="font-size: 12.5px; font-weight: 700;">Total: <span id="cartTotal">₹0</span></span>
+          <button type="button" class="dark" id="checkoutBtn" disabled>Complete Checkout</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var BACKEND = 'http://localhost:8000';
+      var STORAGE_KEY = 'ragentric_roi_bench_widget_id';
+
+      var widgetIdInput = document.getElementById('widgetIdInput');
+      var cartItemsEl = document.getElementById('cartItems');
+      var cartCountEl = document.getElementById('cartCount');
+      var cartTotalEl = document.getElementById('cartTotal');
+      var checkoutBtn = document.getElementById('checkoutBtn');
+      var convStatus = document.getElementById('convStatus');
+      var cart = [];
+
+      function showStatus(msg) {
+        convStatus.textContent = msg;
+        setTimeout(function () {
+          if (convStatus.textContent === msg) convStatus.textContent = '';
+        }, 3500);
+      }
+
+      function mountWidget(widgetId) {
+        var id = (widgetId || '').trim();
+        if (!id) return;
+        localStorage.setItem(STORAGE_KEY, id);
+        widgetIdInput.value = id;
+
+        var prevScript = document.getElementById('ragentric-widget-loader');
+        if (prevScript) prevScript.remove();
+        var prevHost = document.getElementById('agentforge-widget-root');
+        if (prevHost) prevHost.remove();
+
+        var s = document.createElement('script');
+        s.id = 'ragentric-widget-loader';
+        s.src = BACKEND + '/widget.js?v=' + Date.now();
+        s.setAttribute('data-agent-id', id);
+        document.body.appendChild(s);
+      }
+
+      function renderCart() {
+        cartCountEl.textContent = cart.length + (cart.length === 1 ? ' item' : ' items');
+        var total = 0;
+        if (!cart.length) {
+          cartItemsEl.innerHTML = 'Click <strong>ADD</strong> on a product card inside the chat widget to add items here.';
+          cartTotalEl.textContent = '₹0';
+          checkoutBtn.disabled = true;
+          return;
+        }
+        cartItemsEl.innerHTML = '';
+        cart.forEach(function (item) {
+          total += item.price;
+          var row = document.createElement('div');
+          row.className = 'cart-item';
+          var left = document.createElement('span');
+          left.textContent = item.title + (item.variant ? ' (' + item.variant + ')' : '');
+          var right = document.createElement('strong');
+          right.textContent = item.currency + item.price.toLocaleString();
+          row.appendChild(left);
+          row.appendChild(right);
+          cartItemsEl.appendChild(row);
+        });
+        cartTotalEl.textContent = (cart[0].currency || '₹') + total.toLocaleString();
+        checkoutBtn.disabled = false;
+      }
+
+      window.addEventListener('ragentric:add-to-cart', function (e) {
+        var det = (e && e.detail) || {};
+        var prod = det.product || {};
+        var v = det.variant || null;
+        var price = Number((v && v.price != null) ? v.price : (prod.price || 0));
+        cart.push({
+          title: prod.title || 'Product',
+          variant: v ? v.label : '',
+          price: price,
+          currency: prod.currency || '₹'
+        });
+        renderCart();
+      });
+
+      document.getElementById('loadWidgetBtn').addEventListener('click', function () {
+        mountWidget(widgetIdInput.value);
+      });
+      document.getElementById('openWidgetBtn').addEventListener('click', function () {
+        if (window.RagentricWidget) window.RagentricWidget.open();
+      });
+      document.getElementById('talkToHumanBtn').addEventListener('click', function () {
+        if (window.RagentricWidget) window.RagentricWidget.requestHuman('user_requested');
+      });
+      document.getElementById('simulateConvBtn').addEventListener('click', function () {
+        var amt = Number(document.getElementById('customRevAmount').value || 0);
+        if (!amt || !window.RagentricWidget) return;
+        window.RagentricWidget.trackConversion(amt, '₹', { source: 'roi_test_bench', manual: true });
+        showStatus('✓ Recorded ₹' + amt.toLocaleString() + ' conversion.');
+      });
+      checkoutBtn.addEventListener('click', function () {
+        if (!cart.length || !window.RagentricWidget) return;
+        var total = cart.reduce(function (acc, item) { return acc + item.price; }, 0);
+        var cur = cart[0].currency || '₹';
+        window.RagentricWidget.trackConversion(total, cur, { items: cart.length, source: 'roi_test_bench_checkout' });
+        showStatus('✓ Checkout completed (' + cur + total.toLocaleString() + ').');
+        cart = [];
+        renderCart();
+      });
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var txt = btn.getAttribute('data-copy');
+          navigator.clipboard.writeText(txt).then(function () {
+            var old = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(function () { btn.textContent = old; }, 1200);
+          });
+        });
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var initial = params.get('agent') || localStorage.getItem(STORAGE_KEY) || 'ag_widget_68350c9ccab4dfcc9b4b6040';
+      mountWidget(initial);
+    })();
+  </script>
+</body>
+</html>

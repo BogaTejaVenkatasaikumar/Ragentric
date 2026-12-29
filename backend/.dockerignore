@@ -1,0 +1,29 @@
+# Environment & secrets (NEVER bake into container image)
+.env
+.env.*
+!.env.example
+
+# Local databases & test artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Runtime caches & local uploads
+.uploads/
+.embeddings_cache/
+.flashrank_cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python bytecode & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Dev-only directories
+tests/
