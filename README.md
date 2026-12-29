@@ -1,21 +1,21 @@
-# AgentForge ⚡
+# Ragentric
 
-> **Choose an agent. Add your knowledge. Deploy it anywhere.**
+> **Upload your knowledge. Launch an agent that replies everywhere.**
 
-AgentForge is a full-stack SaaS platform designed for non-technical business owners. It allows businesses to select ready-made AI agents (starting with **SupportForge — AI Customer Support Agent**), personalize them with company knowledge (PDFs, plain text, FAQs), and deploy them via an embeddable JavaScript chat widget or a secure REST API.
+Ragentric is a full-stack SaaS platform built for businesses to launch grounded AI agents — powered by your documents, FAQs, and live store catalogs — and deploy them via an **embeddable Website Chat Widget** (**Classic** & **Concierge** layouts), a **Hosted Public Chat Link + QR Code**, **1-click Instagram DM automation**, or a secure **REST API**.
 
 ---
 
 ## 🚀 Key Features
 
-- **Ready-Made Agent Marketplace**: Database-driven template catalog featuring SupportForge (active) and upcoming templates (SalesForge, BookingForge, SurveyForge).
+- **Ready-Made Agent Marketplace**: Database-driven template catalog featuring **Ragentric Support Specialist** and **Ragentric Agentic** (with live catalog & store sync plus web research fallback).
 - **Dynamic Admin Template Manager**: Platform administrators can author and publish new agent templates dynamically from `/admin` without changing frontend code.
-- **Beginner-Friendly UX**: Clean language throughout. No confusing technical jargon (e.g. "Add company knowledge" instead of "Configure RAG pipeline").
-- **Grounded AI Answering**: Strict knowledge boundaries. The agent answers exclusively from approved company knowledge, admits uncertainty politely, and offers escalation contact details. Never hallucinates prices or policies.
-- **Embeddable Website Widget**: Zero-dependency floating chat widget script (`<script src=".../widget.js" ...></script>`) with domain restriction guardrails.
-- **Developer REST API**: High-speed, authenticated JSON API with key generation, hashing, and one-click revocation.
-- **Strict Multi-Tenant Isolation**: Complete data segregation across workspaces, agents, documents, conversations, and credentials.
-- **Cost & Quota Controls**: Real-time message counting, token tracking, estimated cost monitoring, and automatic monthly quota cutoff.
+- **Grounded AI Answering**: Strict knowledge boundaries. Agents answer exclusively from approved company knowledge and live catalog data, politely admit uncertainty, and link to exact sources.
+- **Embeddable Website Widget (`widget.js`)**: Zero-dependency floating chat widget with customizable brand colors, fonts, **Classic** or **Concierge** layout, optional AI disclaimer & Terms acceptance gate, and domain restrictions.
+- **Hosted Public Chat Link + QR Code (`/c/<public_id>`)**: Mobile-first shareable chat page with customizable cover photo, logo, starter prompts, and downloadable branded QR poster.
+- **Instagram DM Automation**: 1-click Meta Unified Login OAuth integration with global webhook routing, signature verification, SHA-256 deduplication, and automated AI replies.
+- **Catalog & Store Sync + Leads**: Live product cards (Shopify, WooCommerce, JSON/CSV feeds), **Get updates** lead capture, **Leads** tab with CSV export, and **Conversations** transcripts.
+- **Strict Multi-Tenant Isolation**: Complete data segregation across workspaces, agents, documents, conversations, leads, and API credentials.
 
 ---
 
@@ -81,22 +81,23 @@ In the root directory, create a `.env` file (or copy from `.env.example`):
 Copy-Item .env.example .env
 ```
 
-Default `.env` values work out of the box with zero external configuration:
+Default `.env` values work out of the box for local development (see `backend/.env.example` for the full reference including Instagram DM, Razorpay, Redis, S3, and Resend settings):
 
 ```env
 APP_ENV=development
 FRONTEND_URL=http://localhost:5173
 BACKEND_URL=http://localhost:8000
-DATABASE_URL=sqlite:///./agentforge.db
-JWT_SECRET=agentforge-super-secure-jwt-secret-key-change-in-prod-2026
+WIDGET_BASE_URL=http://localhost:8000
+DATABASE_URL=sqlite:///./ragentric.db
+JWT_SECRET=REPLACE_WITH_A_64_CHARACTER_RANDOM_SECRET
+GOOGLE_API_KEY=your_google_api_key_here
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
-DEFAULT_MONTHLY_MESSAGE_LIMIT=1000
-MAX_UPLOAD_SIZE_MB=10
-WIDGET_BASE_URL=http://localhost:8000
+DEFAULT_MONTHLY_MESSAGE_LIMIT=70
+MAX_UPLOAD_SIZE_MB=100
 ```
 
-> **Note on AI**: If you leave `OPENAI_API_KEY` blank, AgentForge automatically activates its **Built-in Local Grounded AI Engine**. It performs instant, factual Q&A based on your uploaded documents and FAQs with 100% accurate fallback responses! When you are ready for production, simply add your real OpenAI key (`sk-...`).
+> **Note on AI**: Configure `GOOGLE_API_KEY` and/or `OPENAI_API_KEY` for live LLM responses. If left blank, Ragentric automatically falls back to its built-in local grounded engine for development and tests.
 
 ---
 
@@ -144,22 +145,11 @@ WIDGET_BASE_URL=http://localhost:8000
 
 ## 🧪 Running Automated Tests
 
-Run the complete backend test suite covering authentication, workspace onboarding, marketplace dynamics, SupportForge knowledge grounding, fallback answers, tenant isolation, widget sessions, and API key authentication:
+Run the full backend test suite (auth, workspace onboarding, catalog sync, knowledge grounding, tenant isolation, widget, API keys, Instagram DM OAuth/webhooks/dedup, and SaaS billing):
 
 ```bash
 cd backend
-python -m pytest -v tests/test_agentforge.py
-```
-
-*Expected result:*
-```text
-tests/test_agentforge.py::test_health_check PASSED                       [ 16%]
-tests/test_agentforge.py::test_auth_and_workspace_onboarding PASSED      [ 33%]
-tests/test_agentforge.py::test_marketplace_and_admin_publishing PASSED   [ 50%]
-tests/test_agentforge.py::test_supportforge_agent_lifecycle_and_knowledge PASSED [ 66%]
-tests/test_agentforge.py::test_strict_tenant_isolation PASSED            [ 83%]
-tests/test_agentforge.py::test_widget_and_api_key_deployment PASSED      [100%]
-============================== 6 passed in 2.95s ==============================
+python -m pytest -q
 ```
 
 To test the frontend build:
@@ -176,7 +166,7 @@ npm run build
 2. **Create Account**: Register your name, email, and password. (The first registered user is automatically granted platform administrator privileges).
 3. **Onboarding**: Name your business workspace (e.g., "Acme Coffee Co") and set your default customer escalation email.
 4. **Create Agent Wizard**:
-   - Step 1: Choose **SupportForge**.
+   - Step 1: Choose **Ragentric Support Specialist** or **Ragentric Agentic**.
    - Step 2: Name your agent (e.g., "Acme Support Assistant").
    - Step 3: Choose your tone (e.g., "Friendly and professional").
    - Step 4: Add company knowledge — upload a PDF policy or enter an FAQ.
@@ -212,11 +202,11 @@ npm run build
 |---|---|
 | Port 8000 is already in use | Run on an alternate port: `python -m uvicorn app.main:app --port 8001` and update `VITE_API_BASE` or `vite.config.ts`. |
 | "no such table: profiles" | Run `python -m app.core.init_db` from the `backend/` directory to create all SQLite/Postgres tables. |
-| OpenAI API Key error | If you don't have an OpenAI key, leave `OPENAI_API_KEY` blank in `.env`. AgentForge will seamlessly use its local grounded intelligence engine. |
-| Uploading a scanned PDF | If a PDF contains only scanned pictures without text, `pypdf` cannot extract words. Upload a text-searchable PDF or a plain `.txt` / `.md` file. |
+| OpenAI / Gemini API Key error | If you don't have a provider key yet, leave it blank in `.env` for local testing. Ragentric falls back to its local grounded engine. |
+| Uploading a scanned PDF | If a PDF contains only scanned pictures without text, text cannot be extracted. Upload a text-searchable PDF or a plain `.txt` / `.md` file. |
 
 ---
 
 ## 📄 License
 
-AgentForge MVP is licensed under the MIT License.
+Ragentric is licensed under the MIT License.

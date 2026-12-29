@@ -157,15 +157,15 @@ def init_db():
             "Optional: Connect Shopify/WooCommerce, push via webhook/API, or upload a product CSV/JSON",
         ]
 
-        # Check if AgenticForge exists
+        # Check if Ragentric Agentic template exists (slug retained for DB backwards compatibility)
         agentic_forge = db.query(AgentTemplate).filter(AgentTemplate.slug == "agentic-forge").first()
         if not agentic_forge:
             agentic_forge = AgentTemplate(
-                name="AgenticForge",
+                name="Ragentric Agentic",
                 slug="agentic-forge",
                 category="Web Research & Knowledge",
                 short_description="An AI research agent that retrieves answers from uploaded documents and your live Shopify/WooCommerce product catalog, automatically falling back to browser search when needed.",
-                detailed_description="AgenticForge is an AI research assistant that intelligently combines uploaded documents, optional live store catalog sync (Shopify, WooCommerce, webhooks, CSV/JSON with real-time price/stock product cards), and autonomous browser search fallback whenever internal sources lack sufficient evidence.",
+                detailed_description="Ragentric Agentic is an AI research assistant that intelligently combines uploaded documents, optional live store catalog sync (Shopify, WooCommerce, webhooks, CSV/JSON with real-time price/stock product cards), and autonomous browser search fallback whenever internal sources lack sufficient evidence.",
                 icon="Sparkles",
                 features=agentic_features,
                 example_use_cases=[
@@ -180,7 +180,7 @@ def init_db():
                     {"name": "escalation_contact", "label": "Customer Support Email", "type": "email", "placeholder": "e.g. agentic@yourcompany.com"}
                 ],
                 required_knowledge_sources=agentic_sources,
-                default_instructions="You are AgenticForge, an intelligent AI research assistant. First evaluate internal company knowledge and live synced product catalog data (when connected). If internal sources have sufficient evidence, provide a grounded answer formatted with clear structured Markdown (summary lead-in, bullet points, bold key terms) and exact live prices/stock. If internal sources lack evidence, utilize external browser research to answer accurately, formatting findings into structured bullet points with URL citations.",
+                default_instructions="You are Ragentric Agentic, an intelligent AI research assistant. First evaluate internal company knowledge and live synced product catalog data (when connected). If internal sources have sufficient evidence, provide a grounded answer formatted with clear structured Markdown (summary lead-in, bullet points, bold key terms) and exact live prices/stock. If internal sources lack evidence, utilize external browser research to answer accurately, formatting findings into structured bullet points with URL citations.",
                 default_fallback_message="I searched our company knowledge base, product catalog, and external web research, but could not verify sufficient information for this inquiry.",
                 allowed_capabilities=agentic_capabilities,
                 runtime_type="agentic_forge",
@@ -196,18 +196,22 @@ def init_db():
                     existing_acaps.append(cap)
             if (
                 set(existing_acaps) != set(agentic_forge.allowed_capabilities or [])
+                or agentic_forge.name == "AgenticForge"
                 or agentic_forge.category == "Agentic RAG & Web Research"
                 or "RAG" in (agentic_forge.short_description or "")
                 or "RAG" in (agentic_forge.detailed_description or "")
                 or "RAG" in (agentic_forge.default_instructions or "")
+                or "AgenticForge" in (agentic_forge.detailed_description or "")
+                or "AgenticForge" in (agentic_forge.default_instructions or "")
             ):
+                agentic_forge.name = "Ragentric Agentic"
                 agentic_forge.allowed_capabilities = existing_acaps
                 agentic_forge.category = "Web Research & Knowledge"
                 agentic_forge.features = agentic_features
                 agentic_forge.required_knowledge_sources = agentic_sources
                 agentic_forge.short_description = "An AI research agent that retrieves answers from uploaded documents and your live Shopify/WooCommerce product catalog, automatically falling back to browser search when needed."
-                agentic_forge.detailed_description = "AgenticForge is an AI research assistant that intelligently combines uploaded documents, optional live store catalog sync (Shopify, WooCommerce, webhooks, CSV/JSON with real-time price/stock product cards), and autonomous browser search fallback whenever internal sources lack sufficient evidence."
-                agentic_forge.default_instructions = "You are AgenticForge, an intelligent AI research assistant. First evaluate internal company knowledge and live synced product catalog data (when connected). If internal sources have sufficient evidence, provide a grounded answer formatted with clear structured Markdown (summary lead-in, bullet points, bold key terms) and exact live prices/stock. If internal sources lack evidence, utilize external browser research to answer accurately, formatting findings into structured bullet points with URL citations."
+                agentic_forge.detailed_description = "Ragentric Agentic is an AI research assistant that intelligently combines uploaded documents, optional live store catalog sync (Shopify, WooCommerce, webhooks, CSV/JSON with real-time price/stock product cards), and autonomous browser search fallback whenever internal sources lack sufficient evidence."
+                agentic_forge.default_instructions = "You are Ragentric Agentic, an intelligent AI research assistant. First evaluate internal company knowledge and live synced product catalog data (when connected). If internal sources have sufficient evidence, provide a grounded answer formatted with clear structured Markdown (summary lead-in, bullet points, bold key terms) and exact live prices/stock. If internal sources lack evidence, utilize external browser research to answer accurately, formatting findings into structured bullet points with URL citations."
                 agentic_forge.version = "1.1.0"
 
         # Retire the standalone Commerce / Catalog Specialist template (catalog & store sync now live in both remaining agents)

@@ -1,8 +1,8 @@
-# AgentForge Architecture & Technical Specification
+# Ragentric Architecture & Technical Specification
 
 ## 1. System Overview
 
-AgentForge is a multi-tenant AI agent SaaS platform built for non-technical business leaders. Its core promise is:
+Ragentric is a multi-tenant AI agent SaaS platform built for non-technical business leaders. Its core promise is:
 
 > **Choose an agent. Add your knowledge. Deploy it anywhere.**
 
@@ -17,7 +17,7 @@ The platform hides AI infrastructure complexities (embeddings, vector retrieval,
 |                                    CLIENT LAYER                                         |
 |                                                                                         |
 |  +--------------------------------+                  +-------------------------------+  |
-|  |     AgentForge Web Console     |                  |   Customer Website Embed      |  |
+|  |      Ragentric Web Console     |                  |   Customer Website Embed      |  |
 |  |    (React, TypeScript, Vite)   |                  |   (<script src="widget.js">)  |  |
 |  +--------------------------------+                  +-------------------------------+  |
 +-----------------------------------^----------------------------------^------------------+
