@@ -1,8 +1,8 @@
-# AgentForge ⚡
+# Ragentric ⚡
 
 > **Choose an agent. Add your knowledge. Deploy it anywhere.**
-
-AgentForge is a full-stack SaaS platform designed for non-technical business owners. It allows businesses to select ready-made AI agents (starting with **SupportForge — AI Customer Support Agent**), personalize them with company knowledge (PDFs, plain text, FAQs), and deploy them via an embeddable JavaScript chat widget or a secure REST API.
+> 
+Ragentric is a full-stack SaaS platform designed for non-technical business owners. It allows businesses to select ready-made AI agents (starting with **SupportForge — AI Customer Support Agent**), personalize them with company knowledge (PDFs, plain text, FAQs), and deploy them via an embeddable JavaScript chat widget or a secure REST API.
 
 ---
 
@@ -219,4 +219,4 @@ npm run build
 
 ## 📄 License
 
-AgentForge MVP is licensed under the MIT License.
+Ragentric MVP is licensed under the MIT License.
