@@ -26,6 +26,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libpq5 curl && 
 WORKDIR /app
 COPY --from=builder /install /usr/local
 COPY --chown=ragentric:ragentric . /app
+RUN mkdir -p /app/.embeddings_cache /app/.flashrank_cache /app/.uploads \
+    && chown -R ragentric:ragentric /app
 
 USER ragentric
 EXPOSE 8000
