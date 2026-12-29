@@ -1255,12 +1255,67 @@
       color: var(--af-text-sub);
       text-decoration: underline;
     }
+    .af-window.concierge {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: auto;
+      width: 410px;
+      max-width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      border-left: 1px solid var(--af-card-border);
+      box-shadow: -10px 0 36px rgba(15, 23, 42, 0.14);
+      z-index: 2147483001;
+      transform-origin: center right;
+    }
+    .af-window.concierge.left {
+      right: auto;
+      left: 0;
+      border-left: none;
+      border-right: 1px solid var(--af-card-border);
+      box-shadow: 10px 0 36px rgba(15, 23, 42, 0.14);
+      transform-origin: center left;
+    }
+    @keyframes af-drawer-in {
+      from { opacity: 0.4; transform: translateX(28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes af-drawer-in-left {
+      from { opacity: 0.4; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .af-window.concierge.open {
+      animation: af-drawer-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .af-window.concierge.left.open {
+      animation: af-drawer-in-left 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .af-window.concierge .af-header {
+      padding: 12px 16px;
+      min-height: 50px;
+      box-sizing: border-box;
+    }
     .af-window.concierge .af-header-sub {
       display: none;
     }
     .af-window.concierge #afHeaderLogo {
-      border-radius: 50% !important;
-      background: var(--af-primary);
+      width: auto !important;
+      min-width: 24px;
+      max-width: 56px;
+      height: 24px !important;
+      border-radius: 4px !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    .af-window.concierge #afHeaderLogo img {
+      object-fit: contain !important;
+      border-radius: 2px !important;
     }
     .af-window.concierge .af-header-info {
       flex: 1;
@@ -1273,6 +1328,15 @@
     .af-window.concierge .af-header-brand.has-brand {
       display: none;
     }
+    .af-window.concierge .af-icon-btn,
+    .af-window.concierge .af-close-btn {
+      color: var(--af-concierge-tint, var(--af-primary));
+      opacity: 0.85;
+    }
+    .af-window.concierge .af-icon-btn:hover,
+    .af-window.concierge .af-close-btn:hover {
+      opacity: 1;
+    }
     .af-human-icon {
       display: none;
       align-items: center;
@@ -1282,17 +1346,18 @@
       width: 28px;
       height: 28px;
       padding: 0;
-      border-radius: 50%;
+      border-radius: 4px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: transparent;
       border-color: transparent;
-      color: var(--af-header-sub);
+      color: var(--af-concierge-tint, var(--af-header-sub));
+      opacity: 0.85;
     }
     .af-window.concierge .af-human-btn:hover {
       background: var(--af-header-btn-bg);
-      color: var(--af-header-text);
+      opacity: 1;
     }
     .af-window.concierge .af-human-label {
       display: none;
@@ -1300,84 +1365,146 @@
     .af-window.concierge .af-human-icon {
       display: inline-flex;
     }
+    .af-window.concierge .af-concierge-hero {
+      display: flex;
+      padding: 20px 12px 14px 12px;
+      gap: 8px;
+    }
+    .af-window.concierge .af-concierge-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      box-shadow: none;
+    }
+    .af-window.concierge .af-concierge-avatar.has-img {
+      width: auto;
+      max-width: 170px;
+      height: 64px;
+      border-radius: 4px;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .af-window.concierge .af-concierge-avatar.has-img img {
+      width: auto;
+      max-width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .af-window.concierge .af-concierge-title {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
     .af-window.concierge .af-concierge-brand {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--af-text-muted);
     }
     .af-window.concierge .af-concierge-brand img {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      object-fit: cover;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
     }
-    .af-window.concierge .af-concierge-hero {
-      display: flex;
+    .af-window.concierge .af-body {
+      padding: 16px 18px;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
     }
-    .af-window.concierge {
-      border-radius: 12px;
+    .af-window.concierge .af-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .af-window.concierge .af-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .af-window.concierge .af-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.38);
+      border-radius: 3px;
     }
     .af-window.concierge .af-msg {
-      border-radius: 10px;
+      border-radius: 4px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
     .af-window.concierge .af-msg-user {
-      border-radius: 10px 10px 3px 10px;
+      border-radius: 4px;
     }
     .af-window.concierge .af-msg-assistant {
       position: relative;
-      margin-left: 36px;
+      margin-left: 34px;
       background: var(--af-concierge-fill, var(--af-card-bg));
-      border: 1px solid var(--af-concierge-border, var(--af-card-border));
-      border-radius: 10px;
+      border: none;
+      border-radius: 4px;
       box-shadow: none;
     }
     .af-window.concierge .af-msg-assistant::before {
       content: '';
       position: absolute;
-      left: -36px;
-      top: 0;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background-color: var(--af-primary);
+      left: -34px;
+      bottom: 2px;
+      top: auto;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background-color: var(--af-bot-avatar-bg-color, var(--af-primary));
       background-image: var(--af-bot-avatar-bg, none);
-      background-size: cover;
+      background-size: contain;
+      background-repeat: no-repeat;
       background-position: center;
-      border: 1px solid rgba(21, 17, 43, 0.08);
+      border: none;
       box-sizing: border-box;
     }
     .af-window.concierge .af-chips {
-      padding-left: 36px;
+      padding-left: 34px;
     }
     .af-window.concierge .af-chip {
       border-color: var(--af-concierge-border, var(--af-card-border));
-      border-radius: 8px;
+      border-radius: 4px;
+      font-size: 12px;
     }
     .af-window.concierge .af-terms-btn {
-      border-radius: 8px;
+      border-radius: 4px;
     }
     .af-window.concierge .af-terms-receipt {
-      border-radius: 8px;
+      border-radius: 4px;
+      background: var(--af-card-bg);
+      border: 1px solid var(--af-card-border);
+      cursor: pointer;
+      width: 100%;
+      box-sizing: border-box;
+      justify-content: space-between;
+      font-family: var(--af-font-body);
+    }
+    .af-terms-receipt-details {
+      font-size: 11.5px;
+      color: var(--af-text-sub);
+      padding: 8px 12px;
+      background: var(--af-muted-bg);
+      border-radius: 4px;
+      line-height: 1.45;
     }
     .af-window.concierge .af-footer {
-      border-top: none;
-      padding: 8px 14px 10px 14px;
+      border-top: 1px solid var(--af-card-border);
+      padding: 12px 16px 8px 16px;
       display: block;
     }
     .af-window.concierge .af-composer-row {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       gap: 8px;
       background: var(--af-card-bg);
-      border: 1px solid var(--af-card-border);
-      border-radius: 12px;
-      padding: 5px 6px 5px 14px;
-      box-shadow: 0 4px 20px rgba(21, 17, 43, 0.07);
+      border: 1.5px solid var(--af-concierge-border, var(--af-card-border));
+      border-radius: 4px;
+      padding: 6px 8px 6px 12px;
+      box-shadow: none;
     }
     .af-composer-row {
       display: flex;
@@ -1388,21 +1515,42 @@
     .af-window.concierge .af-input {
       background: transparent;
       border: none;
-      padding: 7px 2px;
+      padding: 5px 2px;
       box-shadow: none !important;
       border-radius: 0;
     }
     .af-window.concierge .af-send-btn {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       padding: 0;
-      border-radius: 8px;
-      background: var(--af-primary);
-      color: var(--af-primary-ink);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--af-concierge-tint, var(--af-primary));
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    .af-window.concierge .af-send-btn:hover:not(:disabled) {
+      background: var(--af-concierge-fill, var(--af-muted-bg));
+    }
+    .af-window.concierge .af-powered {
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 12px 10px 12px;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+    .af-powered-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .af-powered-terms {
+      color: inherit;
+      text-decoration: underline;
     }
     .af-powered-sep {
       opacity: 0.5;
@@ -1477,19 +1625,22 @@
         </div>
       </div>
       <div class="af-powered" id="afPoweredBy">
-        <a id="afPoweredLink" href="https://ragentric.com/?ref=widget" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;">
-          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:12px; height:12px; opacity:0.8;">
-            <line x1="18" y1="14" x2="18" y2="50" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <path d="M18 14H34C42.8366 14 50 20.4919 50 28.5C50 36.5081 42.8366 43 34 43H18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <line x1="32" y1="43" x2="49" y2="52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="18" cy="14" r="5.5" fill="currentColor"/>
-            <circle cx="18" cy="50" r="5.5" fill="currentColor"/>
-            <circle cx="50" cy="52" r="6.5" fill="#FF5A36"/>
-          </svg>
-          <span>Powered by Ragentric</span>
-        </a>
-        <span class="af-powered-sep" id="afPoweredSep" style="display:none;">|</span>
         <span class="af-disclaimer" id="afDisclaimer" style="display:none;"></span>
+        <div class="af-powered-row">
+          <a id="afPoweredTerms" class="af-powered-terms" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Terms</a>
+          <span class="af-powered-sep" id="afPoweredSep" style="display:none;">|</span>
+          <a id="afPoweredLink" href="https://ragentric.com/?ref=widget" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:12px; height:12px; opacity:0.8;">
+              <line x1="18" y1="14" x2="18" y2="50" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+              <path d="M18 14H34C42.8366 14 50 20.4919 50 28.5C50 36.5081 42.8366 43 34 43H18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+              <line x1="32" y1="43" x2="49" y2="52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="18" cy="14" r="5.5" fill="currentColor"/>
+              <circle cx="18" cy="50" r="5.5" fill="currentColor"/>
+              <circle cx="50" cy="52" r="6.5" fill="#FF5A36"/>
+            </svg>
+            <span>Powered by Ragentric</span>
+          </a>
+        </div>
       </div>
     </div>
     <div class="af-launcher-wrap" id="afLauncherWrap">
@@ -1549,8 +1700,10 @@
   var afTermsBox = $('afTermsBox');
   var afPoweredBy = $('afPoweredBy');
   var afPoweredLink = $('afPoweredLink');
+  var afPoweredTerms = $('afPoweredTerms');
   var afPoweredSep = $('afPoweredSep');
   var afDisclaimer = $('afDisclaimer');
+  var termsExpanded = false;
   var defaultHeaderLogoHtml = afHeaderLogo ? afHeaderLogo.innerHTML : '';
   var defaultLauncherIconHtml = afLauncherIcon ? afLauncherIcon.innerHTML : '';
   var nudgeDismissed = false;
@@ -1577,7 +1730,9 @@
       } else if (mode === 'busy') {
         afSendBtn.textContent = '…';
       } else {
-        afSendBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+        afSendBtn.innerHTML = isConciergeLayout
+          ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
       }
     } else {
       afSendBtn.textContent = mode === 'stop' ? 'Stop' : mode === 'busy' ? '...' : 'Send';
@@ -1586,22 +1741,37 @@
 
   function updateFooterTrust() {
     var showDisc = Boolean(currentTheme && currentTheme.show_ai_disclaimer);
+    var safeTerms = safeHttpOnly(currentTheme && currentTheme.terms_url);
+    var showTermsLink = Boolean(safeTerms);
     if (afPoweredLink) afPoweredLink.style.display = showBrandingFlag ? 'inline-flex' : 'none';
+    if (afPoweredTerms) {
+      if (showTermsLink) {
+        afPoweredTerms.href = safeTerms;
+        afPoweredTerms.style.display = 'inline';
+      } else {
+        afPoweredTerms.style.display = 'none';
+      }
+    }
     if (afDisclaimer) {
-      afDisclaimer.textContent = (agentName || 'AI') + ' can make mistakes';
+      afDisclaimer.textContent = isConciergeLayout
+        ? 'This is an AI-powered assistant'
+        : (agentName || 'AI') + ' can make mistakes';
       afDisclaimer.style.display = showDisc ? 'inline' : 'none';
     }
     if (afPoweredSep) {
-      afPoweredSep.style.display = (showBrandingFlag && showDisc) ? 'inline' : 'none';
+      afPoweredSep.style.display = (showBrandingFlag && showTermsLink) ? 'inline' : 'none';
     }
     if (afPoweredBy) {
-      afPoweredBy.style.display = (showBrandingFlag || showDisc) ? 'flex' : 'none';
+      afPoweredBy.style.display = (showBrandingFlag || showDisc || showTermsLink) ? 'flex' : 'none';
     }
   }
 
   function updateTermsGate() {
     var requireTerms = Boolean(currentTheme && currentTheme.require_terms);
     var pending = requireTerms && !termsAcceptedDate;
+    var safeTerms = safeHttpOnly(currentTheme && currentTheme.terms_url);
+    var termsText = (currentTheme && currentTheme.terms_label || '').trim() ||
+      ("Hi! I'm " + (agentName || 'your assistant') + ". Before I can assist you, please accept our Terms of Use.");
     if (afTermsBox) {
       afTermsBox.innerHTML = '';
       if (!requireTerms) {
@@ -1610,15 +1780,42 @@
         afTermsBox.classList.add('show');
         var msgEl = document.createElement('div');
         msgEl.className = 'af-msg af-msg-assistant';
-        msgEl.textContent = (currentTheme.terms_label || '').trim() ||
-          ("Hi! I'm " + (agentName || 'your assistant') + ". Before I can assist you, please accept our Terms of Use.");
+        msgEl.textContent = termsText;
         afTermsBox.appendChild(msgEl);
 
         if (termsAcceptedDate) {
-          var receipt = document.createElement('div');
+          var receipt = document.createElement('button');
+          receipt.type = 'button';
           receipt.className = 'af-terms-receipt';
-          receipt.textContent = '✓ Terms accepted on ' + termsAcceptedDate;
+          var leftSpan = document.createElement('span');
+          leftSpan.textContent = '✓ Terms accepted on ' + termsAcceptedDate;
+          var chev = document.createElement('span');
+          chev.textContent = termsExpanded ? '▴' : '▾';
+          chev.style.opacity = '0.7';
+          receipt.appendChild(leftSpan);
+          receipt.appendChild(chev);
+          receipt.addEventListener('click', function () {
+            termsExpanded = !termsExpanded;
+            updateTermsGate();
+          });
           afTermsBox.appendChild(receipt);
+
+          if (termsExpanded) {
+            var details = document.createElement('div');
+            details.className = 'af-terms-receipt-details';
+            details.textContent = termsText + ' ';
+            if (safeTerms) {
+              var inlineLink = document.createElement('a');
+              inlineLink.href = safeTerms;
+              inlineLink.target = '_blank';
+              inlineLink.rel = 'noopener noreferrer';
+              inlineLink.textContent = 'Review Terms';
+              inlineLink.style.textDecoration = 'underline';
+              inlineLink.style.color = 'inherit';
+              details.appendChild(inlineLink);
+            }
+            afTermsBox.appendChild(details);
+          }
         } else {
           var acceptBtn = document.createElement('button');
           acceptBtn.type = 'button';
@@ -1626,6 +1823,7 @@
           acceptBtn.textContent = 'Accept Terms of Use';
           acceptBtn.addEventListener('click', function () {
             termsAcceptedDate = formatNowLabel(false);
+            termsExpanded = false;
             try {
               sessionStorage.setItem('ragentric_terms_' + publicAgentId, termsAcceptedDate);
             } catch (e) {}
@@ -1633,21 +1831,20 @@
             if (afInput) afInput.focus();
           });
           afTermsBox.appendChild(acceptBtn);
-        }
 
-        var safeTerms = safeHttpOnly(currentTheme.terms_url);
-        if (safeTerms) {
-          var linkRow = document.createElement('div');
-          linkRow.className = 'af-terms-link';
-          linkRow.appendChild(document.createTextNode('To review terms, '));
-          var a = document.createElement('a');
-          a.href = safeTerms;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          a.textContent = 'click here';
-          linkRow.appendChild(a);
-          linkRow.appendChild(document.createTextNode('.'));
-          afTermsBox.appendChild(linkRow);
+          if (safeTerms) {
+            var linkRow = document.createElement('div');
+            linkRow.className = 'af-terms-link';
+            linkRow.appendChild(document.createTextNode('To review terms, '));
+            var a = document.createElement('a');
+            a.href = safeTerms;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'click here';
+            linkRow.appendChild(a);
+            linkRow.appendChild(document.createTextNode('.'));
+            afTermsBox.appendChild(linkRow);
+          }
         }
       }
     }
@@ -1657,10 +1854,15 @@
       afStarterChips.style.display = 'flex';
     }
     if (afInput) {
+      var firstPrompt = (currentTheme && Array.isArray(currentTheme.starter_prompts) && currentTheme.starter_prompts[0])
+        ? String(currentTheme.starter_prompts[0]).trim()
+        : '';
       afInput.disabled = pending;
       afInput.placeholder = pending
         ? 'Accept Terms to continue...'
-        : (isConciergeLayout ? 'Write a reply...' : 'Ask anything...');
+        : (isConciergeLayout && firstPrompt
+            ? "Try '" + firstPrompt.slice(0, 28) + "'"
+            : (isConciergeLayout ? 'Type a message...' : 'Ask anything...'));
     }
     if (afSendBtn) afSendBtn.disabled = pending;
   }
@@ -1707,6 +1909,7 @@
     activeLogoUrl = logoUrl || '';
     var safeBg = safeCssImgUrl(activeLogoUrl);
     host.style.setProperty('--af-bot-avatar-bg', safeBg ? 'url("' + safeBg + '")' : 'none');
+    host.style.setProperty('--af-bot-avatar-bg-color', safeBg ? 'transparent' : 'var(--af-primary)');
     if (afConciergeAvatar) {
       if (logoUrl) {
         var cImg = document.createElement('img');
@@ -1779,8 +1982,9 @@
     var rawTint = (!isDark && relLum(primary) > 0.72)
       ? (relLum(accent) <= 0.72 ? accent : '#334155')
       : (isDark && relLum(primary) < 0.08 ? (relLum(accent) >= 0.12 ? accent : '#94A3B8') : primary);
-    var conciergeBorder = isDark ? hexToRgba(rawTint, 0.42) : hexToRgba(rawTint, 0.28);
-    var conciergeFill = isDark ? hexToRgba(rawTint, 0.09) : hexToRgba(rawTint, 0.03);
+    var conciergeBorder = isDark ? hexToRgba(rawTint, 0.45) : hexToRgba(rawTint, 0.35);
+    var conciergeFill = isDark ? hexToRgba(rawTint, 0.16) : hexToRgba(rawTint, 0.10);
+    host.style.setProperty('--af-concierge-tint', rawTint);
     if (afWindow) afWindow.classList.toggle('concierge', isConcierge);
     if (afConciergeTitle) afConciergeTitle.textContent = agentName || 'Customer Support';
     if (afConciergeTagline) {
@@ -1991,6 +2195,11 @@
     afWindow.classList.toggle('open', isOpen);
     if (afLauncherWrap) {
       afLauncherWrap.classList.toggle('hidden-mobile', isOpen);
+      if (isConciergeLayout) {
+        afLauncherWrap.style.display = isOpen ? 'none' : '';
+      } else {
+        afLauncherWrap.style.display = '';
+      }
     }
     if (isOpen) {
       unreadCount = 0;

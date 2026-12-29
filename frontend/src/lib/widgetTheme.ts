@@ -423,8 +423,8 @@ export function computeThemeTokens(rawTheme?: Partial<WidgetTheme> | null): Comp
         ? accent
         : '#94A3B8'
       : primary;
-  const conciergeBorder = isDark ? hexToRgba(rawTint, 0.42) : hexToRgba(rawTint, 0.28);
-  const conciergeFill = isDark ? hexToRgba(rawTint, 0.09) : hexToRgba(rawTint, 0.03);
+  const conciergeBorder = isDark ? hexToRgba(rawTint, 0.45) : hexToRgba(rawTint, 0.35);
+  const conciergeFill = isDark ? hexToRgba(rawTint, 0.16) : hexToRgba(rawTint, 0.10);
 
   const gradEnd = mixHex(primary, accent, 0.42);
   let headerBg = primary;
@@ -454,19 +454,19 @@ export function computeThemeTokens(rawTheme?: Partial<WidgetTheme> | null): Comp
     : `radial-gradient(circle at 12% 14%, ${hexToRgba(accent, 0.14)}, transparent 42%), radial-gradient(circle at 88% 82%, ${hexToRgba(primary, 0.10)}, transparent 45%), #F4F5F9`;
 
   const shellRadius = isConcierge
-    ? t.corner_style === 'sharp' ? 6 : 12
+    ? 4
     : t.corner_style === 'sharp' ? 10 : t.corner_style === 'pill' ? 30 : 24;
   const cardRadius = isConcierge
-    ? t.corner_style === 'sharp' ? 6 : 10
+    ? 4
     : t.corner_style === 'sharp' ? 8 : t.corner_style === 'pill' ? 22 : 16;
   const bubbleRadius = isConcierge
-    ? t.corner_style === 'sharp' ? 6 : 10
+    ? 4
     : t.corner_style === 'sharp' ? 8 : t.corner_style === 'pill' ? 22 : 18;
   const inputRadius = isConcierge
-    ? t.corner_style === 'sharp' ? 6 : 12
+    ? 4
     : t.corner_style === 'sharp' ? 8 : 999;
   const btnRadius = isConcierge
-    ? t.corner_style === 'sharp' ? 6 : 8
+    ? 4
     : t.corner_style === 'sharp' ? 6 : t.corner_style === 'pill' ? 999 : 12;
 
   const fontOpt = getFontOption(t.font_style);

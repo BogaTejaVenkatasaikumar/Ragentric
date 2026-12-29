@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   X,
   ArrowUpRight,
-  ArrowRight,
   Sparkles,
   Copy,
   Check,
@@ -430,6 +429,7 @@ export const HostedChatPage: React.FC = () => {
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const [termsExpanded, setTermsExpanded] = useState(false);
   const [termsAcceptedDate, setTermsAcceptedDate] = useState<string | null>(() => {
     try {
       return publicId ? sessionStorage.getItem(`ragentric_terms_${publicId}`) : null;
@@ -918,17 +918,16 @@ export const HostedChatPage: React.FC = () => {
       }
     }
   };
-  const renderBotAvatar = (sizeClass = 'w-7 h-7') => (
+  const renderBotAvatar = (sizeClass = 'w-6 h-6') => (
     <div
-      className={`${sizeClass} rounded-full flex items-center justify-center overflow-hidden shrink-0`}
+      className={`${sizeClass} rounded-[4px] flex items-center justify-center overflow-hidden shrink-0`}
       style={{
-        backgroundColor: safeLogo ? '#FFFFFF' : tokens.primary,
-        border: `1px solid ${tokens.isDark ? 'rgba(255,255,255,0.14)' : 'rgba(21,17,43,0.08)'}`,
+        backgroundColor: safeLogo ? 'transparent' : tokens.primary,
         padding: safeLogo ? 0 : 4,
       }}
     >
       {safeLogo ? (
-        <img src={safeLogo} alt={config?.agent_name || 'Assistant'} className="w-full h-full object-cover" />
+        <img src={safeLogo} alt={config?.agent_name || 'Assistant'} className="w-full h-full object-contain" />
       ) : (
         <RagentricMark className="w-full h-full" stroke={tokens.onPrimary} dot={tokens.accent} />
       )}
@@ -941,7 +940,7 @@ export const HostedChatPage: React.FC = () => {
 
   return (
     <div
-      className="h-[100dvh] flex items-center justify-center sm:p-5 transition-colors"
+      className={`h-[100dvh] flex justify-center transition-colors ${isConcierge ? 'p-0' : 'items-center sm:p-5'}`}
       style={{
         background: tokens.pageBg,
         fontFamily: tokens.bodyFont,
@@ -956,14 +955,19 @@ export const HostedChatPage: React.FC = () => {
       `}</style>
 
       <div
-        className="w-full max-w-2xl h-full sm:max-h-[850px] flex flex-col overflow-hidden rounded-none sm:rounded-[var(--rg-shell-radius)]"
+        className={`w-full h-full flex flex-col overflow-hidden ${
+          isConcierge
+            ? 'max-w-[480px] rounded-none border-x'
+            : 'max-w-2xl sm:max-h-[850px] rounded-none sm:rounded-[var(--rg-shell-radius)]'
+        }`}
         style={{
           ['--rg-shell-radius' as any]: `${tokens.shellRadius}px`,
           backgroundColor: tokens.shellBg,
-          border: `1px solid ${tokens.isDark ? 'rgba(255,255,255,0.10)' : 'rgba(21,17,43,0.08)'}`,
+          borderColor: tokens.isDark ? 'rgba(255,255,255,0.10)' : 'rgba(21,17,43,0.08)',
+          border: isConcierge ? undefined : `1px solid ${tokens.isDark ? 'rgba(255,255,255,0.10)' : 'rgba(21,17,43,0.08)'}`,
           boxShadow: tokens.isDark
             ? '0 24px 64px rgba(0,0,0,0.55)'
-            : `0 24px 60px ${hexToRgba(tokens.primary, isConcierge ? 0.08 : 0.14)}`,
+            : `0 18px 48px ${hexToRgba(tokens.primary, isConcierge ? 0.08 : 0.14)}`,
         }}
       >
         {/* Header */}
@@ -1239,7 +1243,7 @@ export const HostedChatPage: React.FC = () => {
           {/* Optional Terms Acceptance Flow */}
           {theme.require_terms && (
             <div className="rg-rise space-y-3">
-              <div className={isConcierge ? 'flex items-start gap-2.5' : 'flex justify-start'}>
+              <div className={isConcierge ? 'flex items-end gap-2.5' : 'flex justify-start'}>
                 {isConcierge && renderBotAvatar()}
                 <div
                   className="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed"
@@ -1247,9 +1251,8 @@ export const HostedChatPage: React.FC = () => {
                     isConcierge
                       ? {
                           backgroundColor: tokens.conciergeFill,
-                          border: `1px solid ${tokens.conciergeBorder}`,
                           color: tokens.textPrimary,
-                          borderRadius: `${tokens.bubbleRadius}px`,
+                          borderRadius: '4px',
                         }
                       : {
                           backgroundColor: tokens.cardBg,
@@ -1264,16 +1267,44 @@ export const HostedChatPage: React.FC = () => {
               </div>
 
               {termsAcceptedDate ? (
-                <div
-                  className="px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2 border"
-                  style={{
-                    backgroundColor: tokens.mutedBg,
-                    borderColor: tokens.cardBorder,
-                    color: tokens.textSecondary,
-                  }}
-                >
-                  <Check className="w-3.5 h-3.5 shrink-0" style={{ color: tokens.conciergeTint }} />
-                  <span>Terms accepted on {termsAcceptedDate}</span>
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTermsExpanded((v) => !v)}
+                    className="w-full px-3.5 py-2.5 rounded-[4px] text-xs font-medium flex items-center justify-between gap-2 border cursor-pointer transition"
+                    style={{
+                      backgroundColor: tokens.cardBg,
+                      borderColor: tokens.cardBorder,
+                      color: tokens.textSecondary,
+                    }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 shrink-0" style={{ color: tokens.conciergeTint }} />
+                      <span>Terms accepted on {termsAcceptedDate}</span>
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 opacity-70 transition-transform ${termsExpanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {termsExpanded && (
+                    <div
+                      className="px-3.5 py-2.5 rounded-[4px] text-[11.5px] leading-relaxed"
+                      style={{ backgroundColor: tokens.mutedBg, color: tokens.textSecondary }}
+                    >
+                      {termsMessage}{' '}
+                      {safeTermsUrl && (
+                        <a
+                          href={safeTermsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline font-medium"
+                          style={{ color: tokens.textPrimary }}
+                        >
+                          Review Terms
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="flex justify-center">
@@ -1283,7 +1314,7 @@ export const HostedChatPage: React.FC = () => {
                     style={{
                       backgroundColor: tokens.primary,
                       color: tokens.onPrimary,
-                      borderRadius: tokens.inputRadius,
+                      borderRadius: tokens.btnRadius,
                     }}
                     className="px-5 py-2.5 text-xs font-semibold shadow-xs hover:opacity-90 transition cursor-pointer"
                   >
@@ -1292,7 +1323,7 @@ export const HostedChatPage: React.FC = () => {
                 </div>
               )}
 
-              {safeTermsUrl && (
+              {!termsAcceptedDate && safeTermsUrl && (
                 <div className="text-center text-[11px]" style={{ color: tokens.textMuted }}>
                   To review terms,{' '}
                   <a
@@ -1313,15 +1344,14 @@ export const HostedChatPage: React.FC = () => {
           {/* Concierge Welcome Bubble + Starters (shown once terms accepted or disabled) */}
           {isConcierge && !termsPending && (
             <div className="rg-rise space-y-3">
-              <div className="flex items-start gap-2.5">
+              <div className="flex items-end gap-2.5">
                 {renderBotAvatar()}
                 <div
                   className="max-w-[85%] px-4 py-3 text-[13.5px] leading-relaxed"
                   style={{
                     backgroundColor: tokens.conciergeFill,
-                    border: `1px solid ${tokens.conciergeBorder}`,
                     color: tokens.textPrimary,
-                    borderRadius: `${tokens.bubbleRadius}px`,
+                    borderRadius: '4px',
                   }}
                 >
                   {welcomeMessage}
@@ -1355,7 +1385,7 @@ export const HostedChatPage: React.FC = () => {
           {/* Messages */}
           {messages.map((msg) => (
             <div key={msg.id} className="rg-rise space-y-2.5">
-              <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start gap-2.5'}`}>
+              <div className={`flex ${msg.role === 'user' ? 'justify-end' : isConcierge ? 'justify-start items-end gap-2.5' : 'justify-start'}`}>
                 {isConcierge && msg.role === 'assistant' && renderBotAvatar()}
                 <div
                   className={`max-w-[85%] px-4 py-2.5 text-[13.5px] leading-relaxed ${
@@ -1367,16 +1397,15 @@ export const HostedChatPage: React.FC = () => {
                           background: tokens.primary,
                           color: tokens.onPrimary,
                           borderRadius: isConcierge
-                            ? `${tokens.bubbleRadius}px ${tokens.bubbleRadius}px 6px ${tokens.bubbleRadius}px`
+                            ? '4px'
                             : `${tokens.bubbleRadius}px ${tokens.bubbleRadius}px 6px ${tokens.bubbleRadius}px`,
-                          boxShadow: `0 4px 14px ${hexToRgba(tokens.primary, 0.16)}`,
+                          boxShadow: isConcierge ? 'none' : `0 4px 14px ${hexToRgba(tokens.primary, 0.16)}`,
                         }
                       : isConcierge
                       ? {
                           backgroundColor: tokens.conciergeFill,
-                          border: `1px solid ${tokens.conciergeBorder}`,
                           color: tokens.textPrimary,
-                          borderRadius: `${tokens.bubbleRadius}px`,
+                          borderRadius: '4px',
                         }
                       : {
                           backgroundColor: tokens.cardBg,
@@ -1701,14 +1730,11 @@ export const HostedChatPage: React.FC = () => {
           {isConcierge ? (
             <form
               onSubmit={handleSend}
-              className="flex items-end gap-2 px-3.5 py-1.5 transition"
+              className="flex items-center gap-2 px-3 py-1.5 transition"
               style={{
                 backgroundColor: tokens.isDark ? '#162033' : '#FFFFFF',
-                border: `1px solid ${tokens.isDark ? 'rgba(255,255,255,0.12)' : '#E5E7EB'}`,
-                borderRadius: tokens.inputRadius,
-                boxShadow: tokens.isDark
-                  ? '0 6px 24px rgba(0,0,0,0.35)'
-                  : '0 4px 20px rgba(21,17,43,0.07)',
+                border: `1.5px solid ${tokens.conciergeBorder}`,
+                borderRadius: '4px',
               }}
             >
               <textarea
@@ -1729,17 +1755,23 @@ export const HostedChatPage: React.FC = () => {
                     }
                   }
                 }}
-                placeholder={termsPending ? 'Please accept Terms of Use to continue...' : 'Write a reply...'}
+                placeholder={
+                  termsPending
+                    ? 'Please accept Terms of Use to continue...'
+                    : theme.starter_prompts[0]
+                    ? `Try '${theme.starter_prompts[0].slice(0, 28)}'`
+                    : 'Type a message...'
+                }
                 style={{ color: tokens.textPrimary }}
-                className="flex-1 bg-transparent py-2 text-sm focus:outline-none resize-none leading-snug max-h-28 overflow-y-auto disabled:opacity-60"
+                className="flex-1 bg-transparent py-1.5 text-sm focus:outline-none resize-none leading-snug max-h-28 overflow-y-auto disabled:opacity-60"
               />
               {isSending ? (
                 <button
                   type="button"
                   onClick={handleStopGenerating}
                   aria-label="Stop generating"
-                  style={{ backgroundColor: tokens.primary, color: tokens.onPrimary, borderRadius: tokens.btnRadius }}
-                  className="w-9 h-9 inline-flex items-center justify-center transition cursor-pointer hover:opacity-90 shrink-0 mb-0.5"
+                  style={{ color: tokens.conciergeTint }}
+                  className="w-8 h-8 rounded-[4px] inline-flex items-center justify-center transition cursor-pointer hover:opacity-80 shrink-0"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                 </button>
@@ -1748,10 +1780,10 @@ export const HostedChatPage: React.FC = () => {
                   type="submit"
                   disabled={termsPending || !input.trim()}
                   aria-label="Send message"
-                  style={{ backgroundColor: tokens.primary, color: tokens.onPrimary, borderRadius: tokens.btnRadius }}
-                  className="w-9 h-9 inline-flex items-center justify-center transition cursor-pointer disabled:opacity-35 hover:opacity-90 shrink-0 mb-0.5"
+                  style={{ color: tokens.conciergeTint }}
+                  className="w-8 h-8 rounded-[4px] inline-flex items-center justify-center transition cursor-pointer disabled:opacity-35 hover:opacity-80 shrink-0"
                 >
-                  <ArrowRight className="w-4 h-4" />
+                  <Send className="w-4 h-4 fill-current" />
                 </button>
               )}
             </form>
@@ -1820,32 +1852,53 @@ export const HostedChatPage: React.FC = () => {
             </form>
           )}
 
-          {(config?.show_branding || theme.show_ai_disclaimer) && (
+          {(config?.show_branding || theme.show_ai_disclaimer || safeTermsUrl) && (
             <div
-              className="pt-2.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px]"
+              className={`pt-2.5 flex flex-col items-center justify-center gap-0.5 text-[10.5px] ${
+                isConcierge ? 'leading-snug' : ''
+              }`}
               style={{ color: tokens.textMuted }}
             >
-              {config?.show_branding && (
-                <a
-                  href="https://ragentric.com/?ref=hosted-chat"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 transition hover:opacity-90"
-                  style={{ color: tokens.textMuted }}
-                >
-                  <RagentricMark
-                    className="w-3 h-3"
-                    stroke={tokens.isDark ? '#CBD5E1' : '#15112B'}
-                    dot={tokens.accent}
-                  />
-                  <span>Powered by Ragentric</span>
-                </a>
-              )}
-              {config?.show_branding && theme.show_ai_disclaimer && (
-                <span aria-hidden="true" className="opacity-50">|</span>
-              )}
               {theme.show_ai_disclaimer && (
-                <span>{config?.agent_name || 'AI'} can make mistakes</span>
+                <span>
+                  {isConcierge
+                    ? 'This is an AI-powered assistant'
+                    : `${config?.agent_name || 'AI'} can make mistakes`}
+                </span>
+              )}
+              {(safeTermsUrl || config?.show_branding) && (
+                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                  {safeTermsUrl && (
+                    <a
+                      href={safeTermsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline transition hover:opacity-90"
+                      style={{ color: tokens.textMuted }}
+                    >
+                      Terms
+                    </a>
+                  )}
+                  {safeTermsUrl && config?.show_branding && (
+                    <span aria-hidden="true" className="opacity-50">|</span>
+                  )}
+                  {config?.show_branding && (
+                    <a
+                      href="https://ragentric.com/?ref=hosted-chat"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 transition hover:opacity-90"
+                      style={{ color: tokens.textMuted }}
+                    >
+                      <RagentricMark
+                        className="w-3 h-3"
+                        stroke={tokens.isDark ? '#CBD5E1' : '#15112B'}
+                        dot={tokens.accent}
+                      />
+                      <span>Powered by Ragentric</span>
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           )}

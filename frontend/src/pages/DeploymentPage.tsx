@@ -1003,8 +1003,8 @@ if ($status === 200) {
                       },
                       {
                         id: 'concierge' as const,
-                        label: 'Concierge',
-                        desc: 'Airy header, circular avatars, outlined bubbles & pill input',
+                        label: 'Concierge Drawer',
+                        desc: 'Full-height docked side panel, company logo, sharp tinted bubbles & clean input',
                       },
                     ]).map((opt) => {
                       const active = theme.layout_style === opt.id;
